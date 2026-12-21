@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão da Mega da Virada</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  html{font-size:18px}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f6f2ec;
+    --card:#fffdf9;
+    --ink:#4a4340;
+    --muted:#9d938c;
+    --line:#e7dfd5;
+    --sage:#8a9a88;
+    --rose:#c6a59c;
+    --bola:#fbf7f1;
+  }
+  body{
+    margin:0;font-family:Georgia,"Times New Roman",serif;
+    background:var(--bg);color:var(--ink);
+    min-height:100vh;padding:20px 16px 60px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{text-align:center;margin-bottom:18px}
+  header h1{font-weight:normal;font-size:1.9rem;margin:0}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.9rem;font-style:italic}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+  h2{font-weight:normal;font-size:1.1rem;margin:0 0 12px}
+  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
+  label{font-size:.8rem;color:var(--muted);display:grid;gap:6px;text-transform:uppercase;letter-spacing:.4px}
+  input{
+    font:inherit;font-size:1rem;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;
+  }
+  input:focus{outline:none;border-color:var(--sage)}
+  .cabeca{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .bolas{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 6px}
+  .bola{
+    background:var(--bola);border:1px solid var(--line);border-radius:50%;aspect-ratio:1;
+    font:inherit;font-size:.85rem;color:var(--ink);cursor:pointer;padding:0;
+  }
+  .bola.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+  .bola:disabled{opacity:.35;cursor:not-allowed}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{
+    font:inherit;font-size:.95rem;border-radius:12px;padding:10px 14px;cursor:pointer;
+    border:1px solid var(--sage);background:none;color:var(--sage);
+  }
+  .btn.primario{background:var(--sage);color:#fff}
+  .btn.pequeno{padding:6px 10px;font-size:.85rem;border-color:var(--line);color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .resumo{color:var(--muted);font-size:.9rem;margin:-4px 0 12px}
+  .grupo{border-left:3px solid var(--rose);background:#faf6f1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .grupo h3{
+    font-weight:normal;font-size:1.05rem;margin:0 0 4px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+  }
+  .jogo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+  .nums{display:flex;gap:6px;flex-wrap:wrap}
+  .num{
+    background:var(--sage);color:#fff;border-radius:50%;width:2.2rem;height:2.2rem;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;
+  }
+  .del{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:0 6px}
+  .del:hover{color:#a0675a}
+  .vazio{color:var(--muted);font-style:italic}
+  .grupo h3{flex-wrap:wrap}
+  .acoes-grupo{display:flex;gap:6px;flex-wrap:wrap}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);
+    background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
+    font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
+  }
+  .toast.ativo{transform:translate(-50%,0)}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Bolão da Mega da Virada</h1>
+    <p>escolha seus números ou sorteie</p>
+  </header>
+
+  <div id="aviso" class="aviso"></div>
+
+  <div class="box">
+    <h2>Novo jogo</h2>
+    <form id="form">
+      <label>Nome
+        <input id="nome" required maxlength="60" placeholder="Seu nome" autocomplete="off">
+      </label>
+
+      <div class="cabeca">
+        <span>Números (6)</span>
+        <span id="cont">0/6</span>
+      </div>
+      <div id="bolas" class="bolas"></div>
+
+      <div class="acoes">
+        <button class="btn" id="sortear" type="button">Sortear 6 números</button>
+        <button class="btn pequeno" id="limpar" type="button">Limpar</button>
+      </div>
+
+      <div class="acoes">
+        <button class="btn primario" id="salvar" type="submit" disabled>Salvar jogo</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="box">
+    <h2>Jogos do bolão</h2>
+    <div id="resumo" class="resumo"></div>
+    <div id="lista"></div>
+  </div>
+
+  <footer>atualiza sozinho quando alguém adiciona um jogo</footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+  /* ===== CONFIG ===== */
+  const CONFIG = {
+    url: 'https://cjejjnvrqjurbbuwcdef.supabase.co',
+    key: 'sb_publishable_1EHeicQ_H45Ng054afdF7g_FjhEUXvh'
+  };
+  /* ================== */
+
+  const MAX = 6;
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
+
+  let escolhidos = [];
+  let jogos = [];
+
+  function esc(t){
+    return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function aviso(msg){
+    const a = $('aviso');
+    a.textContent = msg;
+    a.style.display = msg ? 'block' : 'none';
+  }
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  /* ----- Grade de números 1 a 60 ----- */
+  function montarBolas(){
+    const g = $('bolas');
+    g.innerHTML = '';
+    for(let i = 1; i <= 60; i++){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bola';
+      b.textContent = pad(i);
+      b.dataset.n = i;
+      g.appendChild(b);
+    }
+  }
+
+  function atualizarForm(){
+    document.querySelectorAll('.bola').forEach(b => {
+      const n = +b.dataset.n;
+      b.classList.toggle('on', escolhidos.includes(n));
+      b.disabled = !escolhidos.includes(n) && escolhidos.length >= MAX;
+    });
+    $('cont').textContent = `${escolhidos.length}/${MAX}`;
+    $('salvar').disabled = !($('nome').value.trim() && escolhidos.length === MAX);
+  }
+
+  $('bolas').onclick = e => {
+    const b = e.target.closest('.bola');
+    if(!b) return;
+    const n = +b.dataset.n;
+    if(escolhidos.includes(n)) escolhidos = escolhidos.filter(x => x !== n);
+    else if(escolhidos.length < MAX) escolhidos.push(n);
+    atualizarForm();
+  };
+
+  $('sortear').onclick = () => {
+    const pool = Array.from({length: 60}, (_, i) => i + 1);
+    const res = [];
+    while(res.length < MAX){
+      const i = Math.floor(Math.random() * pool.length);
+      res.push(pool.splice(i, 1)[0]);
+    }
+    escolhidos = res;
+    atualizarForm();
+  };
+
+  $('limpar').onclick = () => { escolhidos = []; atualizarForm(); };
+  $('nome').oninput = atualizarForm;
+
+  /* ----- Salvar jogo ----- */
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    const nome = $('nome').value.trim();
+    if(!nome || escolhidos.length !== MAX) return;
+    const numeros = [...escolhidos].sort((a, b) => a - b);
+    $('salvar').disabled = true;
+    const { error } = await sb.from('jogos_bolao').insert({ nome, numeros });
+    if(error){
+      aviso('Erro ao salvar: ' + error.message);
+      atualizarForm();
+      return;
+    }
+    aviso('');
+    escolhidos = [];
+    atualizarForm();   // mantém o nome preenchido para adicionar outro jogo
+    carregar();
+  };
+
+  /* ----- Lista agrupada por pessoa ----- */
+  function render(){
+    const grupos = new Map();
+    jogos.forEach(j => {
+      const chave = j.nome.trim().toLowerCase();
+      if(!grupos.has(chave)) grupos.set(chave, { nome: j.nome.trim(), jogos: [] });
+      grupos.get(chave).jogos.push(j);
+    });
+
+    const pessoas = grupos.size;
+    const total = jogos.length;
+    $('resumo').textContent = total
+      ? `${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'} · ${total} ${total === 1 ? 'jogo' : 'jogos'}`
+      : '';
+
+    gruposLista = [...grupos.values()];
+    $('lista').innerHTML = pessoas
+      ? gruposLista.map((g, i) => `
+          <div class="grupo">
+            <h3>
+              <span>${esc(g.nome)}</span>
+              <span class="acoes-grupo">
+                <button class="btn pequeno copiar" data-i="${i}">Copiar</button>
+                <button class="btn pequeno foto" data-i="${i}">Foto</button>
+                <button class="btn pequeno addjogo" data-nome="${esc(g.nome)}">+ jogo</button>
+              </span>
+            </h3>
+            ${g.jogos.map(j => `
+              <div class="jogo">
+                <div class="nums">${j.numeros.map(n => `<span class="num">${pad(n)}</span>`).join('')}</div>
+                <button class="del" data-id="${j.id}" title="Apagar" aria-label="Apagar">×</button>
+              </div>`).join('')}
+          </div>`).join('')
+      : '<p class="vazio">Nenhum jogo ainda. Seja o primeiro!</p>';
+  }
+
+  $('lista').onclick = async e => {
+    const cp = e.target.closest('.copiar');
+    if(cp){ copiarTexto(textoDoGrupo(gruposLista[+cp.dataset.i])); return; }
+    const ft = e.target.closest('.foto');
+    if(ft){ gerarFoto(gruposLista[+ft.dataset.i]); return; }
+    const add = e.target.closest('.addjogo');
+    if(add){
+      $('nome').value = add.dataset.nome;
+      escolhidos = [];
+      atualizarForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const del = e.target.closest('.del');
+    if(del){
+      if(!confirm('Apagar este jogo?')) return;
+      const { error } = await sb.from('jogos_bolao').delete().eq('id', del.dataset.id);
+      if(error) aviso('Erro ao apagar: ' + error.message);
+      else carregar();
+    }
+  };
+
+  /* ----- Copiar mensagem e foto dos jogos ----- */
+  let gruposLista = [];
+
+  function textoDoGrupo(g){
+    const linhas = [`Bolão da Mega da Virada - ${g.nome}`, ''];
+    g.jogos.forEach((j, i) => {
+      linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`);
+    });
+    return linhas.join('\n');
+  }
+
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('ativo');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
+  }
+
+  async function copiarTexto(texto){
+    try{
+      await navigator.clipboard.writeText(texto);
+    }catch(_){
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Mensagem copiada');
+  }
+
+  function rect(x, y, w, h, r){
+    return { x, y, w, h, r };
+  }
+
+  function caminhoArredondado(ctx, r){
+    ctx.beginPath();
+    ctx.moveTo(r.x + r.r, r.y);
+    ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, r.r);
+    ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, r.r);
+    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, r.r);
+    ctx.arcTo(r.x, r.y, r.x + r.w, r.y, r.r);
+    ctx.closePath();
+  }
+
+  function desenharImagem(g){
+    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 150, RODAPE = 70;
+    const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const x = c.getContext('2d');
+
+    // fundo
+    x.fillStyle = '#f6f2ec';
+    x.fillRect(0, 0, W, H);
+
+    // título
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#4a4340';
+    x.font = 'normal 40px Georgia, "Times New Roman", serif';
+    x.fillText('Bolão da Mega da Virada', W / 2, 62);
+    x.fillStyle = '#c6a59c';
+    x.font = 'italic 28px Georgia, "Times New Roman", serif';
+    x.fillText(g.nome, W / 2, 110);
+
+    // um cartão por jogo
+    g.jogos.forEach((j, i) => {
+      const y = TOPO + i * (CARD_H + GAP);
+      const card = rect(MARG, y, W - 2 * MARG, CARD_H, 18);
+      caminhoArredondado(x, card);
+      x.fillStyle = '#fffdf9';
+      x.fill();
+      x.strokeStyle = '#e7dfd5';
+      x.lineWidth = 2;
+      x.stroke();
+
+      // rótulo do jogo
+      x.textAlign = 'left';
+      x.fillStyle = '#9d938c';
+      x.font = '24px Georgia, "Times New Roman", serif';
+      x.fillText(`Jogo ${i + 1}`, MARG + 24, y + CARD_H / 2);
+
+      // bolinhas com os números
+      const D = 48, ESP = 56;
+      const largura = 5 * ESP + D;
+      const inicio = W - MARG - 24 - largura;
+      x.textAlign = 'center';
+      j.numeros.forEach((n, k) => {
+        const cx = inicio + k * ESP + D / 2;
+        const cy = y + CARD_H / 2;
+        x.beginPath();
+        x.arc(cx, cy, D / 2, 0, Math.PI * 2);
+        x.fillStyle = '#8a9a88';
+        x.fill();
+        x.fillStyle = '#ffffff';
+        x.font = 'bold 22px Georgia, "Times New Roman", serif';
+        x.fillText(pad(n), cx, cy + 1);
+      });
+    });
+
+    // rodapé
+    const totalJogos = g.jogos.length;
+    x.textAlign = 'center';
+    x.fillStyle = '#9d938c';
+    x.font = 'italic 22px Georgia, "Times New Roman", serif';
+    x.fillText(`${totalJogos} ${totalJogos === 1 ? 'jogo' : 'jogos'}`, W / 2, H - 36);
+
+    return c;
+  }
+
+  async function gerarFoto(g){
+    const canvas = desenharImagem(g);
+    canvas.toBlob(async blob => {
+      const nomeArquivo = 'bolao-' + g.nome
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+      const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+
+      // no celular, abre o compartilhar do sistema
+      if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
+        try{
+          await navigator.share({ files: [arquivo], title: 'Bolão - ' + g.nome });
+        }catch(_){ /* usuário cancelou */ }
+        return;
+      }
+
+      // no computador, baixa a imagem
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Imagem salva');
+    }, 'image/png');
+  }
+
+  /* ----- Dados e tempo real ----- */
+  async function carregar(){
+    const { data, error } = await sb.from('jogos_bolao')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if(error){ aviso('Erro ao carregar: ' + error.message); return; }
+    aviso('');
+    jogos = data || [];
+    render();
+  }
+
+  function iniciarTempoReal(){
+    sb.channel('bolao')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jogos_bolao' }, () => carregar())
+      .subscribe();
+  }
+
+  /* ----- Início ----- */
+  montarBolas();
+  atualizarForm();
+  carregar();
+  iniciarTempoReal();
+</script>
+</body>
+</html>
