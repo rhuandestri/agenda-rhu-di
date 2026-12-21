@@ -9,14 +9,13 @@
   html{font-size:18px}
   *{box-sizing:border-box}
   :root{
-    --azul:#002969;
-    --azul-fundo:#001a45;
-    --azul-card:#0b3478;
+    --azul-fundo:#1d1b19;
+    --azul-card:#2b2723;
     --ouro:#d8c28a;
     --ouro-claro:#f3e3b5;
     --texto:#f3ecd9;
-    --muted:#9fb1cf;
-    --linha:rgba(216,194,138,.3);
+    --muted:#b8ada0;
+    --linha:rgba(216,194,138,.25);
   }
   body{
     margin:0;font-family:Georgia,"Times New Roman",serif;
@@ -57,10 +56,10 @@
   .aviso{display:none;background:rgba(160,70,60,.25);color:#f1c9c0;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
   label{font-size:.8rem;color:var(--muted);display:grid;gap:6px;text-transform:uppercase;letter-spacing:.4px}
   input{
-    font:inherit;font-size:1rem;color:var(--texto);background:rgba(0,26,69,.5);
+    font:inherit;font-size:1rem;color:var(--texto);background:rgba(29,27,25,.6);
     border:1px solid var(--linha);border-radius:10px;padding:10px;width:100%;
   }
-  input::placeholder{color:#6f84a8}
+  input::placeholder{color:#8a7f72}
   input:focus{outline:none;border-color:var(--ouro)}
   .cabeca{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
   .bolas{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 6px}
@@ -80,7 +79,7 @@
   .btn.todos{width:100%;text-align:center;padding:12px}
   .btn:disabled{opacity:.4;cursor:not-allowed}
   .resumo{color:var(--muted);font-size:.9rem;margin:-4px 0 12px}
-  .grupo{border-left:3px solid var(--ouro);background:rgba(0,26,69,.45);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .grupo{border-left:3px solid var(--ouro);background:rgba(29,27,25,.6);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .grupo h3{
     font-weight:normal;font-size:1.05rem;margin:0 0 4px;color:var(--ouro-claro);
     display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
@@ -102,6 +101,13 @@
     font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
   }
   .toast.ativo{transform:translate(-50%,0)}
+  .logo-card{
+    background:#fffdf9;border-radius:14px;padding:12px 18px;
+    display:inline-block;line-height:0;
+  }
+  .logo-card img{height:36px;width:auto;display:block}
+  .logo-app{display:flex;justify-content:center;margin:0 0 14px}
+  .intro-topo .logo-card{margin-bottom:18px}
 </style>
 </head>
 <body>
@@ -110,6 +116,9 @@
 
 <!-- Tela inicial -->
 <section id="intro">
+  <div class="intro-topo">
+    <div class="logo-card"><img src="logo-sest-senat.png" alt="SEST SENAT"></div>
+  </div>
   <div class="intro-topo">
     <small>Concurso especial 3.100</small>
     <h1>Mega da Virada 2026</h1>
@@ -129,6 +138,7 @@
 
 <!-- Tela do bolão -->
 <main id="app">
+  <div class="logo-app"><div class="logo-card"><img src="logo-sest-senat.png" alt="SEST SENAT"></div></div>
   <div class="topo-app">
     <h1>Bolão da Mega da Virada</h1>
     <button class="voltar" id="voltar" type="button">← voltar</button>
@@ -185,6 +195,8 @@
   const MAX = 6;
   const $ = id => document.getElementById(id);
   const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
+  const logoImg = new Image();
+  logoImg.src = 'logo-sest-senat.png';
 
   let escolhidos = [];
   let jogos = [];
@@ -217,14 +229,14 @@
   function ajustarCanvas(){
     fx.width = window.innerWidth;
     fx.height = window.innerHeight;
-    ctx.fillStyle = '#001a45';
+    ctx.fillStyle = '#1d1b19';
     ctx.fillRect(0, 0, fx.width, fx.height);
   }
 
   function explodir(){
     const x = 60 + Math.random() * (fx.width - 120);
     const y = 60 + Math.random() * fx.height * 0.45;
-    const cores = ['#f3e3b5', '#d8c28a', '#ffffff', '#b9cdea'];
+    const cores = ['#f3e3b5', '#d8c28a', '#ffffff', '#e8dcc4'];
     const cor = cores[Math.floor(Math.random() * cores.length)];
     for(let i = 0; i < 36; i++){
       const a = Math.random() * Math.PI * 2;
@@ -235,7 +247,7 @@
 
   function quadro(){
     if(!telaIntro){ animando = false; return; }
-    ctx.fillStyle = 'rgba(0,26,69,0.22)';
+    ctx.fillStyle = 'rgba(29,27,25,0.22)';
     ctx.fillRect(0, 0, fx.width, fx.height);
     if(Math.random() < 0.025) explodir();
     particulas.forEach(p => {
@@ -438,32 +450,42 @@
   }
 
   function desenharImagem(g){
-    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 170, RODAPE = 80;
+    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 230, RODAPE = 80;
     const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const x = c.getContext('2d');
 
-    x.fillStyle = '#001a45';
+    x.fillStyle = '#1d1b19';
     x.fillRect(0, 0, W, H);
 
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillStyle = '#d8c28a';
     x.font = 'normal 22px Georgia, "Times New Roman", serif';
-    x.fillText('CONCURSO ESPECIAL 3.100', W / 2, 46);
+    // cartão branco com a logo
+    caminhoArredondado(x, W / 2 - 180, 16, 360, 70, 14);
+    x.fillStyle = '#fffdf9';
+    x.fill();
+    if(logoImg.complete && logoImg.naturalWidth){
+      const lh = 36, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight;
+      x.drawImage(logoImg, W / 2 - lw / 2, 51 - lh / 2, lw, lh);
+    }
+    x.fillStyle = '#d8c28a';
+    x.font = 'normal 22px Georgia, "Times New Roman", serif';
+    x.fillText('CONCURSO ESPECIAL 3.100', W / 2, 118);
     x.fillStyle = '#f3ecd9';
     x.font = 'normal 40px Georgia, "Times New Roman", serif';
-    x.fillText('Mega da Virada 2026', W / 2, 96);
-    x.fillStyle = '#9fb1cf';
+    x.fillText('Mega da Virada 2026', W / 2, 160);
+    x.fillStyle = '#b8ada0';
     x.font = 'italic 26px Georgia, "Times New Roman", serif';
-    x.fillText(g.nome, W / 2, 138);
+    x.fillText(g.nome, W / 2, 200);
 
     g.jogos.forEach((j, i) => {
       const y = TOPO + i * (CARD_H + GAP);
       caminhoArredondado(x, MARG, y, W - 2 * MARG, CARD_H, 18);
-      x.fillStyle = '#0b3478';
+      x.fillStyle = '#2b2723';
       x.fill();
       x.strokeStyle = 'rgba(216,194,138,0.35)';
       x.lineWidth = 2;
@@ -485,7 +507,7 @@
         x.arc(cx, cy, D / 2, 0, Math.PI * 2);
         x.fillStyle = '#d8c28a';
         x.fill();
-        x.fillStyle = '#001a45';
+        x.fillStyle = '#1d1b19';
         x.font = 'bold 22px Georgia, "Times New Roman", serif';
         x.fillText(pad(n), cx, cy + 1);
       });
