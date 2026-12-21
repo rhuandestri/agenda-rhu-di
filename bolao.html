@@ -3,88 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bolão da Mega da Virada</title>
+<title>Bolão da Mega da Virada 3.100</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   html{font-size:18px}
   *{box-sizing:border-box}
   :root{
-    --bg:#f6f2ec;
-    --card:#fffdf9;
-    --ink:#4a4340;
-    --muted:#9d938c;
-    --line:#e7dfd5;
-    --sage:#8a9a88;
-    --rose:#c6a59c;
-    --bola:#fbf7f1;
+    --azul:#002969;
+    --azul-fundo:#001a45;
+    --azul-card:#0b3478;
+    --ouro:#d8c28a;
+    --ouro-claro:#f3e3b5;
+    --texto:#f3ecd9;
+    --muted:#9fb1cf;
+    --linha:rgba(216,194,138,.3);
   }
   body{
     margin:0;font-family:Georgia,"Times New Roman",serif;
-    background:var(--bg);color:var(--ink);
-    min-height:100vh;padding:20px 16px 60px;
+    background:var(--azul-fundo);color:var(--texto);min-height:100vh;
   }
-  .wrap{max-width:720px;margin:0 auto}
-  header{text-align:center;margin-bottom:18px}
-  header h1{font-weight:normal;font-size:1.9rem;margin:0}
-  header p{margin:4px 0 0;color:var(--muted);font-size:.9rem;font-style:italic}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
-  h2{font-weight:normal;font-size:1.1rem;margin:0 0 12px}
-  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
+
+  /* ----- Tela inicial ----- */
+  #intro{
+    position:fixed;inset:0;z-index:5;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:40px 20px 32px;text-align:center;
+  }
+  #fogos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:var(--azul-fundo)}
+  .intro-topo small{
+    display:block;letter-spacing:3px;text-transform:uppercase;color:var(--ouro);font-size:.75rem;
+  }
+  .intro-topo h1{font-weight:normal;font-size:2rem;margin:10px 0 0;line-height:1.2}
+  .intro-meio{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .intro-meio p{margin:0;color:var(--muted);font-style:italic;font-size:.95rem}
+  .btn-fazer{
+    font:inherit;font-size:1.15rem;letter-spacing:2px;font-weight:bold;
+    background:var(--ouro);color:var(--azul-fundo);border:none;border-radius:50px;
+    padding:18px 34px;cursor:pointer;box-shadow:0 0 0 6px rgba(216,194,138,.15);
+  }
+  .btn-fazer:hover{opacity:.92}
+  .intro-base{font-size:.9rem;line-height:1.6;color:var(--texto)}
+  .intro-base strong{color:var(--ouro-claro);font-weight:normal}
+  .intro-base span{color:var(--muted);font-size:.8rem}
+
+  /* ----- Tela do bolão ----- */
+  #app{display:none;max-width:720px;margin:0 auto;padding:18px 16px 80px}
+  #app.aberto{display:block}
+  .topo-app{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .topo-app h1{font-weight:normal;font-size:1.3rem;margin:0;color:var(--ouro-claro)}
+  .voltar{background:none;border:none;color:var(--muted);font:inherit;font-size:.95rem;cursor:pointer;padding:6px 0}
+  .box{background:var(--azul-card);border:1px solid var(--linha);border-radius:18px;padding:18px;margin-bottom:16px}
+  h2{font-weight:normal;font-size:1.1rem;margin:0 0 12px;color:var(--ouro-claro)}
+  .aviso{display:none;background:rgba(160,70,60,.25);color:#f1c9c0;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
   label{font-size:.8rem;color:var(--muted);display:grid;gap:6px;text-transform:uppercase;letter-spacing:.4px}
   input{
-    font:inherit;font-size:1rem;color:var(--ink);background:#fff;
-    border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;
+    font:inherit;font-size:1rem;color:var(--texto);background:rgba(0,26,69,.5);
+    border:1px solid var(--linha);border-radius:10px;padding:10px;width:100%;
   }
-  input:focus{outline:none;border-color:var(--sage)}
+  input::placeholder{color:#6f84a8}
+  input:focus{outline:none;border-color:var(--ouro)}
   .cabeca{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
   .bolas{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 6px}
   .bola{
-    background:var(--bola);border:1px solid var(--line);border-radius:50%;aspect-ratio:1;
-    font:inherit;font-size:.85rem;color:var(--ink);cursor:pointer;padding:0;
+    background:rgba(255,255,255,.04);border:1px solid var(--linha);border-radius:50%;aspect-ratio:1;
+    font:inherit;font-size:.85rem;color:var(--texto);cursor:pointer;padding:0;
   }
-  .bola.on{background:var(--sage);color:#fff;border-color:var(--sage)}
-  .bola:disabled{opacity:.35;cursor:not-allowed}
+  .bola.on{background:var(--ouro);color:var(--azul-fundo);border-color:var(--ouro);font-weight:bold}
+  .bola:disabled{opacity:.3;cursor:not-allowed}
   .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .btn{
     font:inherit;font-size:.95rem;border-radius:12px;padding:10px 14px;cursor:pointer;
-    border:1px solid var(--sage);background:none;color:var(--sage);
+    border:1px solid var(--ouro);background:none;color:var(--ouro);
   }
-  .btn.primario{background:var(--sage);color:#fff}
-  .btn.pequeno{padding:6px 10px;font-size:.85rem;border-color:var(--line);color:var(--muted)}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primario{background:var(--ouro);color:var(--azul-fundo);font-weight:bold}
+  .btn.pequeno{padding:6px 10px;font-size:.85rem;border-color:var(--linha);color:var(--muted)}
+  .btn.todos{width:100%;text-align:center;padding:12px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
   .resumo{color:var(--muted);font-size:.9rem;margin:-4px 0 12px}
-  .grupo{border-left:3px solid var(--rose);background:#faf6f1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .grupo{border-left:3px solid var(--ouro);background:rgba(0,26,69,.45);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .grupo h3{
-    font-weight:normal;font-size:1.05rem;margin:0 0 4px;
-    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    font-weight:normal;font-size:1.05rem;margin:0 0 4px;color:var(--ouro-claro);
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
   }
-  .jogo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+  .acoes-grupo{display:flex;gap:6px;flex-wrap:wrap}
+  .jogo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--linha)}
   .nums{display:flex;gap:6px;flex-wrap:wrap}
   .num{
-    background:var(--sage);color:#fff;border-radius:50%;width:2.2rem;height:2.2rem;
-    display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;
+    background:var(--ouro);color:var(--azul-fundo);border-radius:50%;width:2.2rem;height:2.2rem;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:bold;
   }
   .del{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:0 6px}
-  .del:hover{color:#a0675a}
+  .del:hover{color:#e0a89d}
   .vazio{color:var(--muted);font-style:italic}
-  .grupo h3{flex-wrap:wrap}
-  .acoes-grupo{display:flex;gap:6px;flex-wrap:wrap}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;font-style:italic}
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);
-    background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
+    background:var(--ouro);color:var(--azul-fundo);padding:12px 16px;border-radius:12px;
     font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
   }
   .toast.ativo{transform:translate(-50%,0)}
-  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;font-style:italic}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
+<canvas id="fogos"></canvas>
+
+<!-- Tela inicial -->
+<section id="intro">
+  <div class="intro-topo">
+    <small>Concurso especial 3.100</small>
+    <h1>Mega da Virada 2026</h1>
+  </div>
+
+  <div class="intro-meio">
+    <p>Faça seus números e participe do bolão</p>
+    <button class="btn-fazer" id="btn-fazer" type="button">FAZER MEU JOGO</button>
+  </div>
+
+  <div class="intro-base">
+    Prêmio estimado em <strong>mais de R$ 1 bilhão</strong><br>
+    Sorteio: <strong>1º de janeiro de 2027, às 11h</strong><br>
+    <span>horário de Brasília</span>
+  </div>
+</section>
+
+<!-- Tela do bolão -->
+<main id="app">
+  <div class="topo-app">
     <h1>Bolão da Mega da Virada</h1>
-    <p>escolha seus números ou sorteie</p>
-  </header>
+    <button class="voltar" id="voltar" type="button">← voltar</button>
+  </div>
 
   <div id="aviso" class="aviso"></div>
 
@@ -115,11 +163,15 @@
   <div class="box">
     <h2>Jogos do bolão</h2>
     <div id="resumo" class="resumo"></div>
+    <div class="acoes" style="margin:0 0 14px">
+      <button class="btn todos" id="copiar-todos" type="button">Copiar todos, separados por nome</button>
+    </div>
     <div id="lista"></div>
   </div>
 
   <footer>atualiza sozinho quando alguém adiciona um jogo</footer>
-</div>
+</main>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -136,6 +188,7 @@
 
   let escolhidos = [];
   let jogos = [];
+  let gruposLista = [];
 
   function esc(t){
     return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,8 +199,85 @@
     a.style.display = msg ? 'block' : 'none';
   }
   function pad(n){ return String(n).padStart(2,'0'); }
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('ativo');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
+  }
 
-  /* ----- Grade de números 1 a 60 ----- */
+  /* ----- Fogos (tela inicial) ----- */
+  const fx = $('fogos');
+  const ctx = fx.getContext('2d');
+  let particulas = [];
+  let animando = false;
+  let telaIntro = true;
+
+  function ajustarCanvas(){
+    fx.width = window.innerWidth;
+    fx.height = window.innerHeight;
+    ctx.fillStyle = '#001a45';
+    ctx.fillRect(0, 0, fx.width, fx.height);
+  }
+
+  function explodir(){
+    const x = 60 + Math.random() * (fx.width - 120);
+    const y = 60 + Math.random() * fx.height * 0.45;
+    const cores = ['#f3e3b5', '#d8c28a', '#ffffff', '#b9cdea'];
+    const cor = cores[Math.floor(Math.random() * cores.length)];
+    for(let i = 0; i < 36; i++){
+      const a = Math.random() * Math.PI * 2;
+      const v = 1 + Math.random() * 2.4;
+      particulas.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor });
+    }
+  }
+
+  function quadro(){
+    if(!telaIntro){ animando = false; return; }
+    ctx.fillStyle = 'rgba(0,26,69,0.22)';
+    ctx.fillRect(0, 0, fx.width, fx.height);
+    if(Math.random() < 0.025) explodir();
+    particulas.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.03; p.vx *= 0.985;
+      p.vida -= 0.011;
+      ctx.globalAlpha = Math.max(p.vida, 0);
+      ctx.fillStyle = p.cor;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    particulas = particulas.filter(p => p.vida > 0);
+    requestAnimationFrame(quadro);
+  }
+
+  function iniciarFogos(){
+    if(animando) return;
+    animando = true;
+    requestAnimationFrame(quadro);
+  }
+
+  window.addEventListener('resize', ajustarCanvas);
+
+  function mostrarApp(){
+    telaIntro = false;
+    $('intro').style.display = 'none';
+    $('app').classList.add('aberto');
+    window.scrollTo(0, 0);
+  }
+  function mostrarIntro(){
+    telaIntro = true;
+    $('app').classList.remove('aberto');
+    $('intro').style.display = 'flex';
+    ajustarCanvas();
+    iniciarFogos();
+  }
+  $('btn-fazer').onclick = mostrarApp;
+  $('voltar').onclick = mostrarIntro;
+
+  /* ----- Grade de números ----- */
   function montarBolas(){
     const g = $('bolas');
     g.innerHTML = '';
@@ -209,26 +339,29 @@
     }
     aviso('');
     escolhidos = [];
-    atualizarForm();   // mantém o nome preenchido para adicionar outro jogo
+    atualizarForm();
     carregar();
   };
 
-  /* ----- Lista agrupada por pessoa ----- */
-  function render(){
+  /* ----- Agrupamento por pessoa ----- */
+  function agrupar(){
     const grupos = new Map();
     jogos.forEach(j => {
       const chave = j.nome.trim().toLowerCase();
       if(!grupos.has(chave)) grupos.set(chave, { nome: j.nome.trim(), jogos: [] });
       grupos.get(chave).jogos.push(j);
     });
+    return [...grupos.values()];
+  }
 
-    const pessoas = grupos.size;
+  function render(){
+    gruposLista = agrupar();
+    const pessoas = gruposLista.length;
     const total = jogos.length;
     $('resumo').textContent = total
       ? `${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'} · ${total} ${total === 1 ? 'jogo' : 'jogos'}`
       : '';
 
-    gruposLista = [...grupos.values()];
     $('lista').innerHTML = pessoas
       ? gruposLista.map((g, i) => `
           <div class="grupo">
@@ -249,9 +382,155 @@
       : '<p class="vazio">Nenhum jogo ainda. Seja o primeiro!</p>';
   }
 
+  /* ----- Texto para copiar ----- */
+  function textoDoGrupo(g){
+    const linhas = [`Bolão da Mega da Virada - ${g.nome}`, ''];
+    g.jogos.forEach((j, i) => {
+      linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`);
+    });
+    return linhas.join('\n');
+  }
+
+  function textoTodos(){
+    const cabeca = [
+      'Bolão da Mega da Virada 3.100',
+      'Sorteio: 01/01/2027, às 11h (Brasília)',
+      ''
+    ];
+    const blocos = gruposLista.map(g => {
+      const linhas = [g.nome];
+      g.jogos.forEach((j, i) => linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`));
+      return linhas.join('\n');
+    });
+    return cabeca.concat(blocos.join('\n\n')).join('\n');
+  }
+
+  async function copiarTexto(texto, msg){
+    try{
+      await navigator.clipboard.writeText(texto);
+    }catch(_){
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast(msg);
+  }
+
+  $('copiar-todos').onclick = () => {
+    if(!gruposLista.length){ toast('Ainda não há jogos'); return; }
+    copiarTexto(textoTodos(), 'Todos os jogos copiados');
+  };
+
+  /* ----- Imagem (print) de uma pessoa ----- */
+  function caminhoArredondado(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function desenharImagem(g){
+    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 170, RODAPE = 80;
+    const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const x = c.getContext('2d');
+
+    x.fillStyle = '#001a45';
+    x.fillRect(0, 0, W, H);
+
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#d8c28a';
+    x.font = 'normal 22px Georgia, "Times New Roman", serif';
+    x.fillText('CONCURSO ESPECIAL 3.100', W / 2, 46);
+    x.fillStyle = '#f3ecd9';
+    x.font = 'normal 40px Georgia, "Times New Roman", serif';
+    x.fillText('Mega da Virada 2026', W / 2, 96);
+    x.fillStyle = '#9fb1cf';
+    x.font = 'italic 26px Georgia, "Times New Roman", serif';
+    x.fillText(g.nome, W / 2, 138);
+
+    g.jogos.forEach((j, i) => {
+      const y = TOPO + i * (CARD_H + GAP);
+      caminhoArredondado(x, MARG, y, W - 2 * MARG, CARD_H, 18);
+      x.fillStyle = '#0b3478';
+      x.fill();
+      x.strokeStyle = 'rgba(216,194,138,0.35)';
+      x.lineWidth = 2;
+      x.stroke();
+
+      x.textAlign = 'left';
+      x.fillStyle = '#d8c28a';
+      x.font = '24px Georgia, "Times New Roman", serif';
+      x.fillText(`Jogo ${i + 1}`, MARG + 24, y + CARD_H / 2);
+
+      const D = 48, ESP = 56;
+      const largura = 5 * ESP + D;
+      const inicio = W - MARG - 24 - largura;
+      x.textAlign = 'center';
+      j.numeros.forEach((n, k) => {
+        const cx = inicio + k * ESP + D / 2;
+        const cy = y + CARD_H / 2;
+        x.beginPath();
+        x.arc(cx, cy, D / 2, 0, Math.PI * 2);
+        x.fillStyle = '#d8c28a';
+        x.fill();
+        x.fillStyle = '#001a45';
+        x.font = 'bold 22px Georgia, "Times New Roman", serif';
+        x.fillText(pad(n), cx, cy + 1);
+      });
+    });
+
+    const total = g.jogos.length;
+    x.textAlign = 'center';
+    x.fillStyle = '#9fb1cf';
+    x.font = 'italic 22px Georgia, "Times New Roman", serif';
+    x.fillText(`${total} ${total === 1 ? 'jogo' : 'jogos'} · sorteio 01/01/2027, às 11h`, W / 2, H - 36);
+
+    return c;
+  }
+
+  function gerarFoto(g){
+    const canvas = desenharImagem(g);
+    canvas.toBlob(async blob => {
+      const nomeArquivo = 'bolao-' + g.nome
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+      const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+
+      if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
+        try{
+          await navigator.share({ files: [arquivo], title: 'Bolão - ' + g.nome });
+        }catch(_){ /* cancelado */ }
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Imagem salva');
+    }, 'image/png');
+  }
+
+  /* ----- Cliques na lista ----- */
   $('lista').onclick = async e => {
     const cp = e.target.closest('.copiar');
-    if(cp){ copiarTexto(textoDoGrupo(gruposLista[+cp.dataset.i])); return; }
+    if(cp){ copiarTexto(textoDoGrupo(gruposLista[+cp.dataset.i]), 'Mensagem copiada'); return; }
     const ft = e.target.closest('.foto');
     if(ft){ gerarFoto(gruposLista[+ft.dataset.i]); return; }
     const add = e.target.closest('.addjogo');
@@ -271,151 +550,6 @@
     }
   };
 
-  /* ----- Copiar mensagem e foto dos jogos ----- */
-  let gruposLista = [];
-
-  function textoDoGrupo(g){
-    const linhas = [`Bolão da Mega da Virada - ${g.nome}`, ''];
-    g.jogos.forEach((j, i) => {
-      linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`);
-    });
-    return linhas.join('\n');
-  }
-
-  function toast(msg){
-    const t = $('toast');
-    t.textContent = msg;
-    t.classList.add('ativo');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
-  }
-
-  async function copiarTexto(texto){
-    try{
-      await navigator.clipboard.writeText(texto);
-    }catch(_){
-      const ta = document.createElement('textarea');
-      ta.value = texto;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    toast('Mensagem copiada');
-  }
-
-  function rect(x, y, w, h, r){
-    return { x, y, w, h, r };
-  }
-
-  function caminhoArredondado(ctx, r){
-    ctx.beginPath();
-    ctx.moveTo(r.x + r.r, r.y);
-    ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, r.r);
-    ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, r.r);
-    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, r.r);
-    ctx.arcTo(r.x, r.y, r.x + r.w, r.y, r.r);
-    ctx.closePath();
-  }
-
-  function desenharImagem(g){
-    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 150, RODAPE = 70;
-    const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const x = c.getContext('2d');
-
-    // fundo
-    x.fillStyle = '#f6f2ec';
-    x.fillRect(0, 0, W, H);
-
-    // título
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillStyle = '#4a4340';
-    x.font = 'normal 40px Georgia, "Times New Roman", serif';
-    x.fillText('Bolão da Mega da Virada', W / 2, 62);
-    x.fillStyle = '#c6a59c';
-    x.font = 'italic 28px Georgia, "Times New Roman", serif';
-    x.fillText(g.nome, W / 2, 110);
-
-    // um cartão por jogo
-    g.jogos.forEach((j, i) => {
-      const y = TOPO + i * (CARD_H + GAP);
-      const card = rect(MARG, y, W - 2 * MARG, CARD_H, 18);
-      caminhoArredondado(x, card);
-      x.fillStyle = '#fffdf9';
-      x.fill();
-      x.strokeStyle = '#e7dfd5';
-      x.lineWidth = 2;
-      x.stroke();
-
-      // rótulo do jogo
-      x.textAlign = 'left';
-      x.fillStyle = '#9d938c';
-      x.font = '24px Georgia, "Times New Roman", serif';
-      x.fillText(`Jogo ${i + 1}`, MARG + 24, y + CARD_H / 2);
-
-      // bolinhas com os números
-      const D = 48, ESP = 56;
-      const largura = 5 * ESP + D;
-      const inicio = W - MARG - 24 - largura;
-      x.textAlign = 'center';
-      j.numeros.forEach((n, k) => {
-        const cx = inicio + k * ESP + D / 2;
-        const cy = y + CARD_H / 2;
-        x.beginPath();
-        x.arc(cx, cy, D / 2, 0, Math.PI * 2);
-        x.fillStyle = '#8a9a88';
-        x.fill();
-        x.fillStyle = '#ffffff';
-        x.font = 'bold 22px Georgia, "Times New Roman", serif';
-        x.fillText(pad(n), cx, cy + 1);
-      });
-    });
-
-    // rodapé
-    const totalJogos = g.jogos.length;
-    x.textAlign = 'center';
-    x.fillStyle = '#9d938c';
-    x.font = 'italic 22px Georgia, "Times New Roman", serif';
-    x.fillText(`${totalJogos} ${totalJogos === 1 ? 'jogo' : 'jogos'}`, W / 2, H - 36);
-
-    return c;
-  }
-
-  async function gerarFoto(g){
-    const canvas = desenharImagem(g);
-    canvas.toBlob(async blob => {
-      const nomeArquivo = 'bolao-' + g.nome
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
-      const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
-
-      // no celular, abre o compartilhar do sistema
-      if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
-        try{
-          await navigator.share({ files: [arquivo], title: 'Bolão - ' + g.nome });
-        }catch(_){ /* usuário cancelou */ }
-        return;
-      }
-
-      // no computador, baixa a imagem
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = nomeArquivo;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('Imagem salva');
-    }, 'image/png');
-  }
-
   /* ----- Dados e tempo real ----- */
   async function carregar(){
     const { data, error } = await sb.from('jogos_bolao')
@@ -434,6 +568,8 @@
   }
 
   /* ----- Início ----- */
+  ajustarCanvas();
+  iniciarFogos();
   montarBolas();
   atualizarForm();
   carregar();
