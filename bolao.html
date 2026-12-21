@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bolão da Mega da Virada 3.100</title>
+<title>Bolão da Virada 3.100</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   html{font-size:18px}
@@ -117,11 +117,8 @@
 <!-- Tela inicial -->
 <section id="intro">
   <div class="intro-topo">
-    <div class="logo-card"><img src="logo-sest-senat.png" alt="SEST SENAT"></div>
-  </div>
-  <div class="intro-topo">
     <small>Concurso especial 3.100</small>
-    <h1>Mega da Virada 2026</h1>
+    <h1>Bolão da Virada</h1>
   </div>
 
   <div class="intro-meio">
@@ -138,9 +135,8 @@
 
 <!-- Tela do bolão -->
 <main id="app">
-  <div class="logo-app"><div class="logo-card"><img src="logo-sest-senat.png" alt="SEST SENAT"></div></div>
   <div class="topo-app">
-    <h1>Bolão da Mega da Virada</h1>
+    <h1>Bolão da Virada</h1>
     <button class="voltar" id="voltar" type="button">← voltar</button>
   </div>
 
@@ -195,8 +191,6 @@
   const MAX = 6;
   const $ = id => document.getElementById(id);
   const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
-  const logoImg = new Image();
-  logoImg.src = 'logo-sest-senat.png';
 
   let escolhidos = [];
   let jogos = [];
@@ -396,7 +390,7 @@
 
   /* ----- Texto para copiar ----- */
   function textoDoGrupo(g){
-    const linhas = [`Bolão da Mega da Virada - ${g.nome}`, ''];
+    const linhas = [`Bolão da Virada - ${g.nome}`, ''];
     g.jogos.forEach((j, i) => {
       linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`);
     });
@@ -405,7 +399,7 @@
 
   function textoTodos(){
     const cabeca = [
-      'Bolão da Mega da Virada 3.100',
+      'Bolão da Virada 3.100',
       'Sorteio: 01/01/2027, às 11h (Brasília)',
       ''
     ];
@@ -450,7 +444,7 @@
   }
 
   function desenharImagem(g){
-    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 230, RODAPE = 80;
+    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 200, RODAPE = 80;
     const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
     const c = document.createElement('canvas');
     c.width = W;
@@ -464,23 +458,15 @@
     x.textBaseline = 'middle';
     x.fillStyle = '#d8c28a';
     x.font = 'normal 22px Georgia, "Times New Roman", serif';
-    // cartão branco com a logo
-    caminhoArredondado(x, W / 2 - 180, 16, 360, 70, 14);
-    x.fillStyle = '#fffdf9';
-    x.fill();
-    if(logoImg.complete && logoImg.naturalWidth){
-      const lh = 36, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight;
-      x.drawImage(logoImg, W / 2 - lw / 2, 51 - lh / 2, lw, lh);
-    }
     x.fillStyle = '#d8c28a';
     x.font = 'normal 22px Georgia, "Times New Roman", serif';
-    x.fillText('CONCURSO ESPECIAL 3.100', W / 2, 118);
+    x.fillText('CONCURSO ESPECIAL 3.100', W / 2, 60);
     x.fillStyle = '#f3ecd9';
     x.font = 'normal 40px Georgia, "Times New Roman", serif';
-    x.fillText('Mega da Virada 2026', W / 2, 160);
+    x.fillText('Bolão da Virada', W / 2, 110);
     x.fillStyle = '#b8ada0';
     x.font = 'italic 26px Georgia, "Times New Roman", serif';
-    x.fillText(g.nome, W / 2, 200);
+    x.fillText(g.nome, W / 2, 150);
 
     g.jogos.forEach((j, i) => {
       const y = TOPO + i * (CARD_H + GAP);
