@@ -3,36 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rhu & Di · Nossa Agenda</title>
-<link rel="icon" href="icone.png">
-<link rel="apple-touch-icon" href="icone.png">
+<title>Bolão da Mega da Virada</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<!--
-  CONFIGURAÇÃO (uma vez só)
-
-  1) No Supabase, abra o SQL Editor e rode:
-
-    create table compromissos (
-      id uuid primary key default gen_random_uuid(),
-      titulo text not null,
-      data date not null,
-      hora time,
-      quem text default 'ambos',
-      obs text,
-      lembrar_min int,
-      created_at timestamptz default now()
-    );
-    alter table compromissos enable row level security;
-    create policy "casal acessa" on compromissos for all to anon using (true) with check (true);
-    alter publication supabase_realtime add table compromissos;
-
-    -- se a tabela já existia (versão anterior), rode só esta linha:
-    -- alter table compromissos add column lembrar_min int;
-
-  2) Em Project Settings > API, copie a "Project URL" e a "anon public key"
-     e cole abaixo em CONFIG.
--->
 <style>
+  html{font-size:18px}
+  *{box-sizing:border-box}
   :root{
     --bg:#f6f2ec;
     --card:#fffdf9;
@@ -41,227 +16,127 @@
     --line:#e7dfd5;
     --sage:#8a9a88;
     --rose:#c6a59c;
-    --hoje:#ece5da;
-    --sel:#8a9a88;
-    /* cores de cada pessoa (tons neutros) */
-    --c-rhu:#a9736d;
-    --c-di:#6f8ba4;
-    --c-ambos:#8a7a9a;
+    --bola:#fbf7f1;
   }
-  html{font-size:18px}
-  *{box-sizing:border-box}
   body{
-    margin:0;font-family:"Georgia","Times New Roman",serif;
+    margin:0;font-family:Georgia,"Times New Roman",serif;
     background:var(--bg);color:var(--ink);
-    min-height:100vh;padding:20px 14px 100px;
+    min-height:100vh;padding:20px 16px 60px;
   }
-  .wrap{max-width:720px;width:100%;margin:0 auto}
+  .wrap{max-width:720px;margin:0 auto}
   header{text-align:center;margin-bottom:18px}
-  header h1{font-weight:normal;font-size:1.9rem;margin:0;letter-spacing:.5px}
-  header h1 span{color:var(--rose)}
-  header p{margin:4px 0 0;color:var(--muted);font-size:.85rem;font-style:italic}
-  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-bottom:14px}
-  .card-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
-  .cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .cal-top button{background:none;border:none;font-size:1.3rem;color:var(--sage);cursor:pointer;padding:4px 10px}
-  #mes{font-size:1.05rem}
-  #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-  .dow{font-size:.7rem;color:var(--muted);padding:4px 0;text-transform:uppercase;letter-spacing:.5px}
-  .dia{
-    position:relative;background:none;border:1px solid transparent;border-radius:10px;
-    padding:12px 0 16px;font:inherit;color:var(--ink);cursor:pointer;font-size:1rem;
-  }
-  .dia:hover{background:#f3eee7}
-  .dia.hoje{background:var(--hoje);font-weight:bold}
-  .dia.sel{background:var(--sel);color:#fff}
-  .dia .pts{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
-  h2{font-weight:normal;font-size:1.05rem;margin:0 0 10px;color:var(--ink)}
-  .card{
-    display:flex;gap:12px;align-items:flex-start;background:#faf6f1;border-radius:10px;
-    padding:10px 12px;margin-bottom:8px;border-left:3px solid var(--c,var(--rose));cursor:pointer;
-  }
-  .card:hover{background:#f6f0e8}
-  .hora{font-size:.8rem;color:var(--sage);min-width:52px;padding-top:2px}
-  .corpo{flex:1}
-  .corpo strong{display:block;font-weight:normal;font-size:.98rem}
-  .corpo small{color:var(--muted);font-size:.8rem}
-  .del{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1;padding:0 2px}
-  .del:hover{color:#a0675a}
-  .vazio{color:var(--muted);font-size:.9rem;font-style:italic;margin:4px 0}
-  form{display:grid;gap:10px}
-  label{font-size:.75rem;color:var(--muted);display:grid;gap:4px;text-transform:uppercase;letter-spacing:.4px}
-  input,select,textarea{
+  header h1{font-weight:normal;font-size:1.9rem;margin:0}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.9rem;font-style:italic}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+  h2{font-weight:normal;font-size:1.1rem;margin:0 0 12px}
+  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:14px}
+  label{font-size:.8rem;color:var(--muted);display:grid;gap:6px;text-transform:uppercase;letter-spacing:.4px}
+  input{
     font:inherit;font-size:1rem;color:var(--ink);background:#fff;
-    border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;
+    border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;
   }
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  button.primario{
-    background:var(--sage);color:#fff;border:none;border-radius:12px;padding:12px;
-    font:inherit;font-size:.95rem;cursor:pointer;margin-top:4px
+  input:focus{outline:none;border-color:var(--sage)}
+  .cabeca{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .bolas{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:8px 0 6px}
+  .bola{
+    background:var(--bola);border:1px solid var(--line);border-radius:50%;aspect-ratio:1;
+    font:inherit;font-size:.85rem;color:var(--ink);cursor:pointer;padding:0;
   }
-  button.primario:hover{opacity:.92}
-  footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:14px;font-style:italic}
-  .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage);margin-right:6px;vertical-align:middle}
-
-  /* cores por pessoa */
-  .rhu{--c:var(--c-rhu)}
-  .di{--c:var(--c-di)}
-  .ambos{--c:var(--c-ambos)}
-  .pt{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c,var(--rose))}
-  .dia.sel .pt{background:#fff}
-  .legenda{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:12px}
-  .legenda .pt{width:6px;height:6px;margin-left:8px}
-  .legenda .pt:first-child{margin-left:0}
-
-  /* botão flutuante */
-  .fab{
-    position:fixed;right:20px;bottom:24px;width:56px;height:56px;border-radius:50%;
-    background:var(--sage);color:#fff;border:none;cursor:pointer;
-    font-size:1.8rem;line-height:1;box-shadow:0 4px 14px rgba(74,67,64,.18);
-    display:flex;align-items:center;justify-content:center;
+  .bola.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+  .bola:disabled{opacity:.35;cursor:not-allowed}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .btn{
+    font:inherit;font-size:.95rem;border-radius:12px;padding:10px 14px;cursor:pointer;
+    border:1px solid var(--sage);background:none;color:var(--sage);
   }
-  .fab:hover{opacity:.92}
-
-  /* pop-up */
-  .modal{
-    position:fixed;inset:0;background:rgba(74,67,64,.35);
-    display:none;align-items:flex-end;justify-content:center;z-index:10;
+  .btn.primario{background:var(--sage);color:#fff}
+  .btn.pequeno{padding:6px 10px;font-size:.85rem;border-color:var(--line);color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .resumo{color:var(--muted);font-size:.9rem;margin:-4px 0 12px}
+  .grupo{border-left:3px solid var(--rose);background:#faf6f1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .grupo h3{
+    font-weight:normal;font-size:1.05rem;margin:0 0 4px;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
   }
-  .modal.aberto{display:flex}
-  .modal-box{
-    background:var(--card);width:100%;max-width:460px;border-radius:20px 20px 0 0;
-    padding:20px 18px 26px;max-height:90vh;overflow:auto;
-    animation:subir .2s ease-out;
+  .jogo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+  .nums{display:flex;gap:6px;flex-wrap:wrap}
+  .num{
+    background:var(--sage);color:#fff;border-radius:50%;width:2.2rem;height:2.2rem;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;
   }
-  @keyframes subir{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .modal-head h2{margin:0}
-  .fechar{background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;line-height:1;padding:0 4px}
-
-  /* aviso de lembrete */
+  .del{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:0 6px}
+  .del:hover{color:#a0675a}
+  .vazio{color:var(--muted);font-style:italic}
+  .grupo h3{flex-wrap:wrap}
+  .acoes-grupo{display:flex;gap:6px;flex-wrap:wrap}
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);
     background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
     font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
   }
   .toast.ativo{transform:translate(-50%,0)}
-
-  @media (min-width:600px){
-    .modal{align-items:center}
-    .modal-box{border-radius:20px}
-  }
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:14px;font-style:italic}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <h1>Rhu <span>&amp;</span> Di</h1>
-    <p>nossa agenda</p>
+    <h1>Bolão da Mega da Virada</h1>
+    <p>escolha seus números ou sorteie</p>
   </header>
 
   <div id="aviso" class="aviso"></div>
 
-  <div class="card-box">
-    <div class="cal-top">
-      <button id="prev" aria-label="Mês anterior">‹</button>
-      <div id="mes"></div>
-      <button id="next" aria-label="Próximo mês">›</button>
-    </div>
-    <div id="grid"></div>
-    <div class="legenda">
-      <span class="pt rhu"></span>Rhu
-      <span class="pt di"></span>Di
-      <span class="pt ambos"></span>Os dois
-    </div>
-  </div>
-
-  <div class="card-box">
-    <h2 id="dia-titulo"></h2>
-    <div id="dia-lista"></div>
-  </div>
-
-  <div class="card-box">
-    <h2>Próximos</h2>
-    <div id="proximos"></div>
-  </div>
-
-  <footer><span class="live"></span>sincronizado em tempo real entre os dois</footer>
-</div>
-
-<button class="fab" id="abrir-novo" aria-label="Novo compromisso" title="Novo compromisso">+</button>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2 id="modal-titulo">Novo compromisso</h2>
-      <button class="fechar" id="fechar-novo" aria-label="Fechar">×</button>
-    </div>
+  <div class="box">
+    <h2>Novo jogo</h2>
     <form id="form">
-      <label>O quê
-        <input name="titulo" required maxlength="120" placeholder="Jantar, cinema, médico...">
+      <label>Nome
+        <input id="nome" required maxlength="60" placeholder="Seu nome" autocomplete="off">
       </label>
-      <div class="row">
-        <label>Data
-          <input id="f-data" name="data" type="date" required>
-        </label>
-        <label>Horário
-          <input name="hora" type="time">
-        </label>
+
+      <div class="cabeca">
+        <span>Números (6)</span>
+        <span id="cont">0/6</span>
       </div>
-      <label>Quem
-        <select name="quem">
-          <option value="ambos">Os dois</option>
-          <option value="rhu">Rhu</option>
-          <option value="di">Di</option>
-        </select>
-      </label>
-      <label>Lembrar
-        <select name="lembrar">
-          <option value="">Não</option>
-          <option value="5">5 min antes</option>
-          <option value="15">15 min antes</option>
-          <option value="30">30 min antes</option>
-          <option value="60">1 hora antes</option>
-        </select>
-      </label>
-      <label>Observação
-        <textarea name="obs" rows="2" maxlength="300" placeholder="Local, detalhes..."></textarea>
-      </label>
-      <button class="primario" id="btn-salvar" type="submit">Marcar</button>
+      <div id="bolas" class="bolas"></div>
+
+      <div class="acoes">
+        <button class="btn" id="sortear" type="button">Sortear 6 números</button>
+        <button class="btn pequeno" id="limpar" type="button">Limpar</button>
+      </div>
+
+      <div class="acoes">
+        <button class="btn primario" id="salvar" type="submit" disabled>Salvar jogo</button>
+      </div>
     </form>
   </div>
-</div>
 
+  <div class="box">
+    <h2>Jogos do bolão</h2>
+    <div id="resumo" class="resumo"></div>
+    <div id="lista"></div>
+  </div>
+
+  <footer>atualiza sozinho quando alguém adiciona um jogo</footer>
+</div>
 <div id="toast" class="toast"></div>
 
 <script>
-  /* ===== CONFIG: cole aqui os dados do seu projeto Supabase ===== */
+  /* ===== CONFIG ===== */
   const CONFIG = {
     url: 'https://cjejjnvrqjurbbuwcdef.supabase.co',
     key: 'sb_publishable_1EHeicQ_H45Ng054afdF7g_FjhEUXvh'
   };
-  /* ============================================================= */
+  /* ================== */
 
-  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  const DIAS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  const QUEM  = { ambos: 'Os dois', rhu: 'Rhu', di: 'Di' };
-
-  let mes = new Date(); mes.setDate(1);
-  let sel = iso(new Date());
-  let eventos = [];
-  let editandoId = null;
-
+  const MAX = 6;
   const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
 
-  function iso(d){
-    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-  }
-  function fmtData(s){
-    const [y,m,d] = s.split('-');
-    return `${d}/${m}/${y}`;
-  }
+  let escolhidos = [];
+  let jogos = [];
+
   function esc(t){
     return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
@@ -270,229 +145,299 @@
     a.textContent = msg;
     a.style.display = msg ? 'block' : 'none';
   }
-  function mostrarToast(msg){
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  /* ----- Grade de números 1 a 60 ----- */
+  function montarBolas(){
+    const g = $('bolas');
+    g.innerHTML = '';
+    for(let i = 1; i <= 60; i++){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bola';
+      b.textContent = pad(i);
+      b.dataset.n = i;
+      g.appendChild(b);
+    }
+  }
+
+  function atualizarForm(){
+    document.querySelectorAll('.bola').forEach(b => {
+      const n = +b.dataset.n;
+      b.classList.toggle('on', escolhidos.includes(n));
+      b.disabled = !escolhidos.includes(n) && escolhidos.length >= MAX;
+    });
+    $('cont').textContent = `${escolhidos.length}/${MAX}`;
+    $('salvar').disabled = !($('nome').value.trim() && escolhidos.length === MAX);
+  }
+
+  $('bolas').onclick = e => {
+    const b = e.target.closest('.bola');
+    if(!b) return;
+    const n = +b.dataset.n;
+    if(escolhidos.includes(n)) escolhidos = escolhidos.filter(x => x !== n);
+    else if(escolhidos.length < MAX) escolhidos.push(n);
+    atualizarForm();
+  };
+
+  $('sortear').onclick = () => {
+    const pool = Array.from({length: 60}, (_, i) => i + 1);
+    const res = [];
+    while(res.length < MAX){
+      const i = Math.floor(Math.random() * pool.length);
+      res.push(pool.splice(i, 1)[0]);
+    }
+    escolhidos = res;
+    atualizarForm();
+  };
+
+  $('limpar').onclick = () => { escolhidos = []; atualizarForm(); };
+  $('nome').oninput = atualizarForm;
+
+  /* ----- Salvar jogo ----- */
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    const nome = $('nome').value.trim();
+    if(!nome || escolhidos.length !== MAX) return;
+    const numeros = [...escolhidos].sort((a, b) => a - b);
+    $('salvar').disabled = true;
+    const { error } = await sb.from('jogos_bolao').insert({ nome, numeros });
+    if(error){
+      aviso('Erro ao salvar: ' + error.message);
+      atualizarForm();
+      return;
+    }
+    aviso('');
+    escolhidos = [];
+    atualizarForm();   // mantém o nome preenchido para adicionar outro jogo
+    carregar();
+  };
+
+  /* ----- Lista agrupada por pessoa ----- */
+  function render(){
+    const grupos = new Map();
+    jogos.forEach(j => {
+      const chave = j.nome.trim().toLowerCase();
+      if(!grupos.has(chave)) grupos.set(chave, { nome: j.nome.trim(), jogos: [] });
+      grupos.get(chave).jogos.push(j);
+    });
+
+    const pessoas = grupos.size;
+    const total = jogos.length;
+    $('resumo').textContent = total
+      ? `${pessoas} ${pessoas === 1 ? 'pessoa' : 'pessoas'} · ${total} ${total === 1 ? 'jogo' : 'jogos'}`
+      : '';
+
+    gruposLista = [...grupos.values()];
+    $('lista').innerHTML = pessoas
+      ? gruposLista.map((g, i) => `
+          <div class="grupo">
+            <h3>
+              <span>${esc(g.nome)}</span>
+              <span class="acoes-grupo">
+                <button class="btn pequeno copiar" data-i="${i}">Copiar</button>
+                <button class="btn pequeno foto" data-i="${i}">Foto</button>
+                <button class="btn pequeno addjogo" data-nome="${esc(g.nome)}">+ jogo</button>
+              </span>
+            </h3>
+            ${g.jogos.map(j => `
+              <div class="jogo">
+                <div class="nums">${j.numeros.map(n => `<span class="num">${pad(n)}</span>`).join('')}</div>
+                <button class="del" data-id="${j.id}" title="Apagar" aria-label="Apagar">×</button>
+              </div>`).join('')}
+          </div>`).join('')
+      : '<p class="vazio">Nenhum jogo ainda. Seja o primeiro!</p>';
+  }
+
+  $('lista').onclick = async e => {
+    const cp = e.target.closest('.copiar');
+    if(cp){ copiarTexto(textoDoGrupo(gruposLista[+cp.dataset.i])); return; }
+    const ft = e.target.closest('.foto');
+    if(ft){ gerarFoto(gruposLista[+ft.dataset.i]); return; }
+    const add = e.target.closest('.addjogo');
+    if(add){
+      $('nome').value = add.dataset.nome;
+      escolhidos = [];
+      atualizarForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const del = e.target.closest('.del');
+    if(del){
+      if(!confirm('Apagar este jogo?')) return;
+      const { error } = await sb.from('jogos_bolao').delete().eq('id', del.dataset.id);
+      if(error) aviso('Erro ao apagar: ' + error.message);
+      else carregar();
+    }
+  };
+
+  /* ----- Copiar mensagem e foto dos jogos ----- */
+  let gruposLista = [];
+
+  function textoDoGrupo(g){
+    const linhas = [`Bolão da Mega da Virada - ${g.nome}`, ''];
+    g.jogos.forEach((j, i) => {
+      linhas.push(`Jogo ${i + 1}: ${j.numeros.map(pad).join(' - ')}`);
+    });
+    return linhas.join('\n');
+  }
+
+  function toast(msg){
     const t = $('toast');
     t.textContent = msg;
     t.classList.add('ativo');
-    clearTimeout(mostrarToast._t);
-    mostrarToast._t = setTimeout(() => t.classList.remove('ativo'), 8000);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
   }
 
-  /* ----- Supabase ----- */
-  const configurado = !CONFIG.url.startsWith('COLE_') && !CONFIG.key.startsWith('COLE_');
-  const sb = configurado ? window.supabase.createClient(CONFIG.url, CONFIG.key) : null;
+  async function copiarTexto(texto){
+    try{
+      await navigator.clipboard.writeText(texto);
+    }catch(_){
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Mensagem copiada');
+  }
 
+  function rect(x, y, w, h, r){
+    return { x, y, w, h, r };
+  }
+
+  function caminhoArredondado(ctx, r){
+    ctx.beginPath();
+    ctx.moveTo(r.x + r.r, r.y);
+    ctx.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, r.r);
+    ctx.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, r.r);
+    ctx.arcTo(r.x, r.y + r.h, r.x, r.y, r.r);
+    ctx.arcTo(r.x, r.y, r.x + r.w, r.y, r.r);
+    ctx.closePath();
+  }
+
+  function desenharImagem(g){
+    const W = 720, MARG = 40, CARD_H = 92, GAP = 14, TOPO = 150, RODAPE = 70;
+    const H = TOPO + g.jogos.length * (CARD_H + GAP) + RODAPE;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const x = c.getContext('2d');
+
+    // fundo
+    x.fillStyle = '#f6f2ec';
+    x.fillRect(0, 0, W, H);
+
+    // título
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#4a4340';
+    x.font = 'normal 40px Georgia, "Times New Roman", serif';
+    x.fillText('Bolão da Mega da Virada', W / 2, 62);
+    x.fillStyle = '#c6a59c';
+    x.font = 'italic 28px Georgia, "Times New Roman", serif';
+    x.fillText(g.nome, W / 2, 110);
+
+    // um cartão por jogo
+    g.jogos.forEach((j, i) => {
+      const y = TOPO + i * (CARD_H + GAP);
+      const card = rect(MARG, y, W - 2 * MARG, CARD_H, 18);
+      caminhoArredondado(x, card);
+      x.fillStyle = '#fffdf9';
+      x.fill();
+      x.strokeStyle = '#e7dfd5';
+      x.lineWidth = 2;
+      x.stroke();
+
+      // rótulo do jogo
+      x.textAlign = 'left';
+      x.fillStyle = '#9d938c';
+      x.font = '24px Georgia, "Times New Roman", serif';
+      x.fillText(`Jogo ${i + 1}`, MARG + 24, y + CARD_H / 2);
+
+      // bolinhas com os números
+      const D = 48, ESP = 56;
+      const largura = 5 * ESP + D;
+      const inicio = W - MARG - 24 - largura;
+      x.textAlign = 'center';
+      j.numeros.forEach((n, k) => {
+        const cx = inicio + k * ESP + D / 2;
+        const cy = y + CARD_H / 2;
+        x.beginPath();
+        x.arc(cx, cy, D / 2, 0, Math.PI * 2);
+        x.fillStyle = '#8a9a88';
+        x.fill();
+        x.fillStyle = '#ffffff';
+        x.font = 'bold 22px Georgia, "Times New Roman", serif';
+        x.fillText(pad(n), cx, cy + 1);
+      });
+    });
+
+    // rodapé
+    const totalJogos = g.jogos.length;
+    x.textAlign = 'center';
+    x.fillStyle = '#9d938c';
+    x.font = 'italic 22px Georgia, "Times New Roman", serif';
+    x.fillText(`${totalJogos} ${totalJogos === 1 ? 'jogo' : 'jogos'}`, W / 2, H - 36);
+
+    return c;
+  }
+
+  async function gerarFoto(g){
+    const canvas = desenharImagem(g);
+    canvas.toBlob(async blob => {
+      const nomeArquivo = 'bolao-' + g.nome
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+      const arquivo = new File([blob], nomeArquivo, { type: 'image/png' });
+
+      // no celular, abre o compartilhar do sistema
+      if(navigator.canShare && navigator.canShare({ files: [arquivo] })){
+        try{
+          await navigator.share({ files: [arquivo], title: 'Bolão - ' + g.nome });
+        }catch(_){ /* usuário cancelou */ }
+        return;
+      }
+
+      // no computador, baixa a imagem
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Imagem salva');
+    }, 'image/png');
+  }
+
+  /* ----- Dados e tempo real ----- */
   async function carregar(){
-    if(!sb){ aviso('Falta configurar a URL e a chave do Supabase no arquivo.'); render(); return; }
-    const { data, error } = await sb.from('compromissos')
+    const { data, error } = await sb.from('jogos_bolao')
       .select('*')
-      .order('data', { ascending: true })
-      .order('hora', { ascending: true, nullsFirst: true });
+      .order('created_at', { ascending: true });
     if(error){ aviso('Erro ao carregar: ' + error.message); return; }
     aviso('');
-    eventos = data || [];
+    jogos = data || [];
     render();
   }
 
   function iniciarTempoReal(){
-    if(!sb) return;
-    sb.channel('agenda')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'compromissos' }, () => carregar())
+    sb.channel('bolao')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'jogos_bolao' }, () => carregar())
       .subscribe();
   }
 
-  /* ----- Renderização ----- */
-  function render(){
-    desenharCalendario();
-    desenharDia();
-    desenharProximos();
-  }
-
-  function desenharCalendario(){
-    const ano = mes.getFullYear(), m = mes.getMonth();
-    $('mes').textContent = `${MESES[m]} ${ano}`;
-    const grid = $('grid');
-    let html = DIAS.map(d => `<div class="dow">${d}</div>`).join('');
-    const primeiro = new Date(ano, m, 1).getDay();
-    const total = new Date(ano, m + 1, 0).getDate();
-    const hoje = iso(new Date());
-    for(let i = 0; i < primeiro; i++) html += '<div></div>';
-    for(let d = 1; d <= total; d++){
-      const key = `${ano}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-      const quens = [...new Set(eventos.filter(e => e.data === key).map(e => e.quem))];
-      const pontos = quens.length
-        ? `<span class="pts">${quens.map(q => `<span class="pt ${q}"></span>`).join('')}</span>`
-        : '';
-      const cls = ['dia'];
-      if(key === hoje) cls.push('hoje');
-      if(key === sel) cls.push('sel');
-      html += `<button class="${cls.join(' ')}" data-d="${key}">${d}${pontos}</button>`;
-    }
-    grid.innerHTML = html;
-  }
-
-  function cardHTML(e){
-    return `
-      <div class="card ${esc(e.quem)}" data-id="${e.id}">
-        <div class="hora">${e.hora ? e.hora.slice(0,5) : 'dia todo'}</div>
-        <div class="corpo">
-          <strong>${esc(e.titulo)}</strong>
-          <small>${esc(QUEM[e.quem] || e.quem)}${e.obs ? ' · ' + esc(e.obs) : ''}</small>
-        </div>
-        <button class="del" data-id="${e.id}" title="Apagar" aria-label="Apagar">×</button>
-      </div>`;
-  }
-
-  function desenharDia(){
-    $('dia-titulo').innerHTML = `${fmtData(sel)}`;
-    const lista = eventos.filter(e => e.data === sel);
-    $('dia-lista').innerHTML = lista.length
-      ? lista.map(cardHTML).join('')
-      : '<p class="vazio">Nada marcado neste dia.</p>';
-  }
-
-  function desenharProximos(){
-    const hoje = iso(new Date());
-    const prox = eventos.filter(e => e.data >= hoje).slice(0, 8);
-    $('proximos').innerHTML = prox.length
-      ? prox.map(e => `
-          <div class="card ${esc(e.quem)}" data-id="${e.id}">
-            <div class="hora">${fmtData(e.data).slice(0,5)}<br>${e.hora ? e.hora.slice(0,5) : ''}</div>
-            <div class="corpo">
-              <strong>${esc(e.titulo)}</strong>
-              <small>${esc(QUEM[e.quem] || e.quem)}${e.obs ? ' · ' + esc(e.obs) : ''}</small>
-            </div>
-            <button class="del" data-id="${e.id}" title="Apagar" aria-label="Apagar">×</button>
-          </div>`).join('')
-      : '<p class="vazio">Nenhum compromisso futuro.</p>';
-  }
-
-  /* ----- Navegação e seleção ----- */
-  $('prev').onclick = () => { mes.setMonth(mes.getMonth() - 1); render(); };
-  $('next').onclick = () => { mes.setMonth(mes.getMonth() + 1); render(); };
-
-  $('grid').onclick = e => {
-    const b = e.target.closest('[data-d]');
-    if(!b) return;
-    sel = b.dataset.d;
-    render();
-  };
-
-  /* ----- Clique nos cards: apagar ou editar ----- */
-  document.body.addEventListener('click', async e => {
-    const del = e.target.closest('.del');
-    if(del){
-      if(!sb || !confirm('Apagar este compromisso?')) return;
-      const { error } = await sb.from('compromissos').delete().eq('id', del.dataset.id);
-      if(error) aviso('Erro ao apagar: ' + error.message);
-      else carregar();
-      return;
-    }
-    const card = e.target.closest('.card[data-id]');
-    if(card) abrirModal(card.dataset.id);
-  });
-
-  /* ----- Pop-up: novo ou editar ----- */
-  function abrirModal(idEdit){
-    editandoId = typeof idEdit === 'string' ? idEdit : null;
-    const f = $('form');
-    if(editandoId){
-      const e = eventos.find(x => x.id === editandoId);
-      if(!e){ editandoId = null; return; }
-      f.titulo.value = e.titulo;
-      f.data.value = e.data;
-      f.hora.value = e.hora ? e.hora.slice(0,5) : '';
-      f.quem.value = e.quem;
-      f.lembrar.value = e.lembrar_min ?? '';
-      f.obs.value = e.obs || '';
-      $('modal-titulo').textContent = 'Editar compromisso';
-      $('btn-salvar').textContent = 'Salvar alterações';
-    } else {
-      f.reset();
-      f.data.value = sel;
-      $('modal-titulo').textContent = 'Novo compromisso';
-      $('btn-salvar').textContent = 'Marcar';
-    }
-    $('modal').classList.add('aberto');
-    setTimeout(() => f.titulo.focus(), 50);
-  }
-
-  function fecharModal(){
-    $('modal').classList.remove('aberto');
-    editandoId = null;
-    $('form').reset();
-  }
-
-  $('abrir-novo').onclick = () => abrirModal();
-  $('fechar-novo').onclick = fecharModal;
-  $('modal').addEventListener('click', e => { if(e.target === $('modal')) fecharModal(); });
-  document.addEventListener('keydown', e => { if(e.key === 'Escape') fecharModal(); });
-
-  $('form').onsubmit = async ev => {
-    ev.preventDefault();
-    if(!sb){ aviso('Configure o Supabase primeiro.'); return; }
-    const f = new FormData(ev.target);
-    const row = {
-      titulo: f.get('titulo').trim(),
-      data: f.get('data'),
-      hora: f.get('hora') || null,
-      quem: f.get('quem'),
-      obs: (f.get('obs') || '').trim() || null,
-      lembrar_min: f.get('lembrar') ? +f.get('lembrar') : null
-    };
-    if(row.lembrar_min && 'Notification' in window && Notification.permission === 'default'){
-      Notification.requestPermission();
-    }
-    const req = editandoId
-      ? sb.from('compromissos').update(row).eq('id', editandoId)
-      : sb.from('compromissos').insert(row);
-    const { error } = await req;
-    if(error){ aviso('Erro ao salvar: ' + error.message); return; }
-    sel = row.data;
-    const [y, m] = row.data.split('-');
-    mes = new Date(+y, +m - 1, 1);
-    fecharModal();
-    carregar();
-  };
-
-  /* ----- Lembretes (funcionam com a página aberta) ----- */
-  let avisados = {};
-  try { avisados = JSON.parse(localStorage.getItem('avisados') || '{}'); } catch(_) {}
-
-  function avisarLembrete(e){
-    const quando = e.hora ? e.hora.slice(0,5) : 'dia todo';
-    const corpo = `${fmtData(e.data)} · ${quando} · ${QUEM[e.quem] || e.quem}`;
-    try{
-      if('Notification' in window && Notification.permission === 'granted'){
-        new Notification('Lembrete: ' + e.titulo, { body: corpo });
-        return;
-      }
-    }catch(_){}
-    mostrarToast(`Lembrete: ${e.titulo} — ${corpo}`);
-  }
-
-  function checarLembretes(){
-    const agora = Date.now();
-    eventos.forEach(e => {
-      if(!e.lembrar_min || !e.hora) return;
-      const alvo = new Date(`${e.data}T${e.hora.slice(0,5)}:00`).getTime();
-      const inicio = alvo - e.lembrar_min * 60000;
-      const chave = `${e.id}-${alvo}`;
-      if(agora >= inicio && agora < alvo && !avisados[chave]){
-        avisados[chave] = true;
-        avisarLembrete(e);
-      }
-    });
-    try { localStorage.setItem('avisados', JSON.stringify(avisados)); } catch(_) {}
-  }
-
   /* ----- Início ----- */
-  $('f-data').value = sel;
-  render();
+  montarBolas();
+  atualizarForm();
   carregar();
   iniciarTempoReal();
-  checarLembretes();
-  setInterval(checarLembretes, 30000);
 </script>
 </body>
 </html>
