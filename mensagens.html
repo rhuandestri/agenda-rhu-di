@@ -6,102 +6,111 @@
 <title>Mensagens</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  html{font-size:17px}
   *{box-sizing:border-box}
   :root{
-    --bg:#f6f2ec;
-    --card:#fffdf9;
-    --ink:#4a4340;
-    --muted:#9d938c;
-    --line:#e7dfd5;
-    --sage:#8a9a88;
-    --rose:#c6a59c;
+    --fundo:#f3f4f6;
+    --branco:#ffffff;
+    --texto:#1f2937;
+    --secundario:#6b7280;
+    --borda:#e5e7eb;
+    --destaque:#334155;
+    --destaque-claro:#e2e8f0;
+    --perigo:#9b2c2c;
   }
   body{
-    margin:0;font-family:Georgia,"Times New Roman",serif;
-    background:var(--bg);color:var(--ink);min-height:100vh;padding:18px 14px 80px;
+    margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fundo);color:var(--texto);font-size:15px;min-height:100vh;
   }
-  .wrap{max-width:720px;margin:0 auto}
-  header{text-align:center;margin-bottom:12px}
-  header h1{font-weight:normal;font-size:1.7rem;margin:0}
-  header p{margin:4px 0 0;color:var(--muted);font-style:italic;font-size:.9rem}
-
-  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
-
-  /* abas */
-  .abas{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+  header{
+    background:var(--branco);border-bottom:1px solid var(--borda);
+    padding:14px 18px 0;position:sticky;top:0;z-index:5;
+  }
+  .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .topo h1{font-size:1.1rem;margin:0;font-weight:600}
+  .topo small{color:var(--secundario)}
+  .abas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
   .aba{
-    flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;
-    padding:8px 16px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;
+    background:none;border:none;border-bottom:2px solid transparent;padding:10px 12px;
+    font:inherit;color:var(--secundario);cursor:pointer;white-space:nowrap;
   }
-  .aba.on{background:var(--sage);border-color:var(--sage);color:#fff}
-  .aba-nova{color:var(--sage);border-style:dashed}
+  .aba.on{color:var(--texto);border-bottom-color:var(--destaque);font-weight:600}
+  .aba-nova{color:var(--destaque)}
 
-  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-  .vazio{color:var(--muted);font-style:italic;margin:4px 0}
+  main{max-width:820px;margin:0 auto;padding:18px 14px 90px}
+  .aviso{display:none;background:#fdecec;color:var(--perigo);border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+  .vazio{color:var(--secundario);margin:8px 0}
 
-  .topo-aba{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .topo-aba h2{font-weight:normal;font-size:1.2rem;margin:0}
-  .contagem{color:var(--muted);font-size:.82rem}
-  .acoes-topo{display:flex;gap:6px;flex-wrap:wrap}
-  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .painel{background:var(--branco);border:1px solid var(--borda);border-radius:10px}
+  .painel-topo{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:14px 16px;border-bottom:1px solid var(--borda);
+  }
+  .painel-topo h2{font-size:1rem;margin:0;font-weight:600}
+  .painel-topo small{color:var(--secundario)}
+  .acoes{display:flex;gap:6px;flex-wrap:wrap}
 
   .btn{
-    font:inherit;font-size:.92rem;border-radius:12px;padding:8px 13px;cursor:pointer;
-    border:1px solid var(--sage);background:none;color:var(--sage);
+    font:inherit;font-size:.85rem;border-radius:6px;padding:7px 11px;cursor:pointer;
+    border:1px solid var(--borda);background:var(--branco);color:var(--texto);
   }
-  .btn.primario{background:var(--sage);color:#fff}
-  .btn.pequeno{padding:5px 10px;font-size:.82rem;border-color:var(--line);color:var(--muted)}
-  .btn.perigo:hover{color:#a0675a}
+  .btn:hover{background:#f9fafb}
+  .btn.primario{background:var(--destaque);border-color:var(--destaque);color:#fff}
+  .btn.primario:hover{background:#273445}
+  .btn.perigo{color:var(--perigo)}
+  .btn.pequeno{padding:4px 9px;font-size:.8rem}
   .btn:disabled{opacity:.45;cursor:not-allowed}
 
-  /* mensagens */
-  .msg{border-left:3px solid var(--rose);background:#faf6f1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  .msg-texto{white-space:pre-wrap;word-wrap:break-word;margin:0 0 8px;line-height:1.45}
-  .msg-rodape{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
-  .msg-acoes{display:flex;gap:6px}
+  .lista{list-style:none;margin:0;padding:0}
+  .item{padding:14px 16px;border-bottom:1px solid var(--borda)}
+  .item:last-child{border-bottom:none}
+  .item-texto{white-space:pre-wrap;word-wrap:break-word;margin:0 0 8px;line-height:1.5}
+  .item-rodape{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--secundario)}
+  .item-acoes{display:flex;gap:6px;flex-wrap:wrap}
 
+  .novo{padding:14px 16px;border-top:1px solid var(--borda);background:#fafafa;border-radius:0 0 10px 10px}
+  label{display:block;font-size:.8rem;color:var(--secundario);margin-bottom:6px}
   textarea{
-    font:inherit;font-size:1rem;color:var(--ink);background:#fff;
-    border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;resize:vertical;min-height:90px;
+    font:inherit;font-size:.95rem;color:var(--texto);background:var(--branco);
+    border:1px solid var(--borda);border-radius:6px;padding:10px;width:100%;resize:vertical;min-height:80px;
   }
-  textarea:focus{outline:none;border-color:var(--sage)}
-  label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin:14px 0 6px}
+  textarea:focus{outline:none;border-color:var(--destaque)}
+  .novo .acoes{margin-top:10px}
 
-  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:12px;font-style:italic}
+  footer{text-align:center;color:var(--secundario);font-size:.8rem;margin-top:14px}
 
   .toast{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);
-    background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
-    font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
+    background:var(--texto);color:#fff;padding:10px 14px;border-radius:8px;
+    font-size:.9rem;max-width:90%;transition:transform .25s;z-index:20;
   }
   .toast.ativo{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
+<header>
+  <div class="topo">
     <h1>Mensagens</h1>
-    <p>uma aba para cada pessoa ou grupo</p>
-  </header>
+    <small>uma aba por pessoa ou grupo</small>
+  </div>
+  <nav id="abas" class="abas"></nav>
+</header>
 
+<main>
   <div id="aviso" class="aviso"></div>
 
-  <nav id="abas" class="abas"></nav>
-
-  <div id="sem-abas" class="box" style="display:none">
-    <p class="vazio">Crie a primeira aba com o nome de uma pessoa ou grupo, por exemplo, Rhuan.</p>
+  <div id="sem-abas" class="painel" style="display:none">
+    <p class="vazio" style="padding:16px">Crie a primeira aba com o nome de uma pessoa ou grupo.</p>
   </div>
 
-  <section id="painel" class="box" style="display:none">
-    <div class="topo-aba">
+  <section id="painel" class="painel" style="display:none">
+    <div class="painel-topo">
       <div>
         <h2 id="titulo-aba"></h2>
-        <div id="contagem" class="contagem"></div>
+        <small id="contagem"></small>
       </div>
-      <div class="acoes-topo">
-        <button class="btn primario" id="copiar" type="button">Copiar mensagens</button>
+      <div class="acoes">
+        <button class="btn primario" id="copiar-todas" type="button">Copiar todas</button>
         <button class="btn pequeno" id="renomear" type="button">Renomear</button>
         <button class="btn pequeno perigo" id="excluir-aba" type="button">Excluir aba</button>
       </div>
@@ -109,15 +118,17 @@
 
     <div id="lista"></div>
 
-    <label for="novo-texto">Nova mensagem</label>
-    <textarea id="novo-texto" placeholder="Escreva a mensagem..."></textarea>
-    <div class="acoes">
-      <button class="btn primario" id="enviar" type="button">Adicionar mensagem</button>
+    <div class="novo">
+      <label for="novo-texto">Nova mensagem</label>
+      <textarea id="novo-texto" placeholder="Escreva a mensagem..."></textarea>
+      <div class="acoes">
+        <button class="btn primario" id="enviar" type="button">Adicionar</button>
+      </div>
     </div>
   </section>
 
-  <footer>as mensagens aparecem para todo mundo em tempo real</footer>
-</div>
+  <footer>as mensagens aparecem para todos em tempo real</footer>
+</main>
 
 <div id="toast" class="toast"></div>
 
@@ -153,7 +164,7 @@
     t.textContent = msg;
     t.classList.add('ativo');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
+    toast._t = setTimeout(() => t.classList.remove('ativo'), 2200);
   }
   function fmtDataHora(iso){
     return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
@@ -172,7 +183,7 @@
   function render(){
     $('abas').innerHTML = abas.map(a =>
       `<button class="aba ${a.id === abaAtiva ? 'on' : ''}" data-id="${a.id}">${esc(a.nome)}</button>`
-    ).join('') + `<button class="aba aba-nova" data-nova="1">+ nova aba</button>`;
+    ).join('') + `<button class="aba aba-nova" data-nova="1">+ Nova aba</button>`;
 
     const aba = abaSelecionada();
     $('sem-abas').style.display = abas.length ? 'none' : 'block';
@@ -182,40 +193,41 @@
     $('titulo-aba').textContent = aba.nome;
     const lista = mensagensDaAba();
     $('contagem').textContent = `${lista.length} ${lista.length === 1 ? 'mensagem' : 'mensagens'}`;
-    $('copiar').disabled = !lista.length;
+    $('copiar-todas').disabled = !lista.length;
 
     $('lista').innerHTML = lista.length
-      ? lista.map(m => m.id === editandoId ? formEdicao(m) : cardMensagem(m)).join('')
-      : '<p class="vazio">Nenhuma mensagem nesta aba ainda.</p>';
+      ? `<ul class="lista">${lista.map(m => m.id === editandoId ? formEdicao(m) : itemMensagem(m)).join('')}</ul>`
+      : '<p class="vazio" style="padding:16px">Nenhuma mensagem nesta aba ainda.</p>';
 
     const t = $('edit-texto');
     if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
   }
 
-  function cardMensagem(m){
+  function itemMensagem(m){
     const editada = m.updated_at && m.updated_at !== m.created_at ? ' · editada' : '';
     return `
-      <div class="msg">
-        <p class="msg-texto">${esc(m.texto)}</p>
-        <div class="msg-rodape">
+      <li class="item">
+        <p class="item-texto">${esc(m.texto)}</p>
+        <div class="item-rodape">
           <span>${fmtDataHora(m.created_at)}${editada}</span>
-          <span class="msg-acoes">
+          <span class="item-acoes">
+            <button class="btn pequeno copiar" data-id="${m.id}">Copiar</button>
             <button class="btn pequeno editar" data-id="${m.id}">Editar</button>
-            <button class="btn pequeno excluir" data-id="${m.id}">Excluir</button>
+            <button class="btn pequeno perigo excluir" data-id="${m.id}">Excluir</button>
           </span>
         </div>
-      </div>`;
+      </li>`;
   }
 
   function formEdicao(m){
     return `
-      <div class="msg">
+      <li class="item">
         <textarea id="edit-texto">${esc(rascunhoEdicao)}</textarea>
-        <div class="acoes">
+        <div class="acoes" style="margin-top:10px">
           <button class="btn primario salvar-edicao" data-id="${m.id}">Salvar</button>
           <button class="btn cancelar-edicao" type="button">Cancelar</button>
         </div>
-      </div>`;
+      </li>`;
   }
 
   /* ----- Dados ----- */
@@ -239,14 +251,14 @@
   }
 
   function iniciarTempoReal(){
-    sb.channel('mensagens-app')
+    sb.channel('mensagens-trabalho')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'abas' }, () => carregar())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mensagens' }, () => carregar())
       .subscribe();
   }
 
   /* ----- Abas ----- */
-  $('abas').onclick = async e => {
+  $('abas').onclick = e => {
     const b = e.target.closest('button');
     if(!b) return;
     if(b.dataset.nova){ novaAba(); return; }
@@ -281,10 +293,10 @@
     const aba = abaSelecionada();
     if(!aba) return;
     const qtd = mensagensDaAba().length;
-    const aviso1 = qtd
+    const pergunta = qtd
       ? `Excluir a aba "${aba.nome}" e as ${qtd} mensagens dela?`
       : `Excluir a aba "${aba.nome}"?`;
-    if(!confirm(aviso1)) return;
+    if(!confirm(pergunta)) return;
     const { error } = await sb.from('abas').delete().eq('id', aba.id);
     if(error){ aviso('Erro ao excluir: ' + error.message); return; }
     abaAtiva = null;
@@ -313,6 +325,11 @@
     if(!b) return;
     const id = b.dataset.id;
 
+    if(b.classList.contains('copiar')){
+      const m = mensagens.find(x => x.id === id);
+      if(m) copiarTexto(m.texto, 'Mensagem copiada');
+      return;
+    }
     if(b.classList.contains('editar')){
       const m = mensagens.find(x => x.id === id);
       if(!m) return;
@@ -345,7 +362,7 @@
     }
   };
 
-  /* ----- Copiar mensagens da aba ----- */
+  /* ----- Copiar ----- */
   async function copiarTexto(texto, msg){
     try{
       await navigator.clipboard.writeText(texto);
@@ -362,10 +379,10 @@
     toast(msg);
   }
 
-  $('copiar').onclick = () => {
+  $('copiar-todas').onclick = () => {
     const lista = mensagensDaAba();
     if(!lista.length) return;
-    copiarTexto(lista.map(m => m.texto).join('\n\n'), 'Mensagens copiadas');
+    copiarTexto(lista.map(m => m.texto).join('\n\n'), 'Todas as mensagens copiadas');
   };
 
   /* ----- Início ----- */
