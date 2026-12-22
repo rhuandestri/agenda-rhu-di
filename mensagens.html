@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensagens</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  html{font-size:17px}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f6f2ec;
+    --card:#fffdf9;
+    --ink:#4a4340;
+    --muted:#9d938c;
+    --line:#e7dfd5;
+    --sage:#8a9a88;
+    --rose:#c6a59c;
+  }
+  body{
+    margin:0;font-family:Georgia,"Times New Roman",serif;
+    background:var(--bg);color:var(--ink);min-height:100vh;padding:18px 14px 80px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{text-align:center;margin-bottom:12px}
+  header h1{font-weight:normal;font-size:1.7rem;margin:0}
+  header p{margin:4px 0 0;color:var(--muted);font-style:italic;font-size:.9rem}
+
+  .aviso{display:none;background:#f3e9e4;color:#8a5a4d;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+
+  /* abas */
+  .abas{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+  .aba{
+    flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:8px 16px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;
+  }
+  .aba.on{background:var(--sage);border-color:var(--sage);color:#fff}
+  .aba-nova{color:var(--sage);border-style:dashed}
+
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .vazio{color:var(--muted);font-style:italic;margin:4px 0}
+
+  .topo-aba{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .topo-aba h2{font-weight:normal;font-size:1.2rem;margin:0}
+  .contagem{color:var(--muted);font-size:.82rem}
+  .acoes-topo{display:flex;gap:6px;flex-wrap:wrap}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .btn{
+    font:inherit;font-size:.92rem;border-radius:12px;padding:8px 13px;cursor:pointer;
+    border:1px solid var(--sage);background:none;color:var(--sage);
+  }
+  .btn.primario{background:var(--sage);color:#fff}
+  .btn.pequeno{padding:5px 10px;font-size:.82rem;border-color:var(--line);color:var(--muted)}
+  .btn.perigo:hover{color:#a0675a}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* mensagens */
+  .msg{border-left:3px solid var(--rose);background:#faf6f1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .msg-texto{white-space:pre-wrap;word-wrap:break-word;margin:0 0 8px;line-height:1.45}
+  .msg-rodape{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+  .msg-acoes{display:flex;gap:6px}
+
+  textarea{
+    font:inherit;font-size:1rem;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;resize:vertical;min-height:90px;
+  }
+  textarea:focus{outline:none;border-color:var(--sage)}
+  label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin:14px 0 6px}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:12px;font-style:italic}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);
+    background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;
+    font-size:.9rem;max-width:90%;transition:transform .3s;z-index:20;
+  }
+  .toast.ativo{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Mensagens</h1>
+    <p>uma aba para cada pessoa ou grupo</p>
+  </header>
+
+  <div id="aviso" class="aviso"></div>
+
+  <nav id="abas" class="abas"></nav>
+
+  <div id="sem-abas" class="box" style="display:none">
+    <p class="vazio">Crie a primeira aba com o nome de uma pessoa ou grupo, por exemplo, Rhuan.</p>
+  </div>
+
+  <section id="painel" class="box" style="display:none">
+    <div class="topo-aba">
+      <div>
+        <h2 id="titulo-aba"></h2>
+        <div id="contagem" class="contagem"></div>
+      </div>
+      <div class="acoes-topo">
+        <button class="btn primario" id="copiar" type="button">Copiar mensagens</button>
+        <button class="btn pequeno" id="renomear" type="button">Renomear</button>
+        <button class="btn pequeno perigo" id="excluir-aba" type="button">Excluir aba</button>
+      </div>
+    </div>
+
+    <div id="lista"></div>
+
+    <label for="novo-texto">Nova mensagem</label>
+    <textarea id="novo-texto" placeholder="Escreva a mensagem..."></textarea>
+    <div class="acoes">
+      <button class="btn primario" id="enviar" type="button">Adicionar mensagem</button>
+    </div>
+  </section>
+
+  <footer>as mensagens aparecem para todo mundo em tempo real</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  /* ===== CONFIG ===== */
+  const CONFIG = {
+    url: 'https://cjejjnvrqjurbbuwcdef.supabase.co',
+    key: 'sb_publishable_1EHeicQ_H45Ng054afdF7g_FjhEUXvh'
+  };
+  /* ================== */
+
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
+
+  let abas = [];
+  let mensagens = [];
+  let abaAtiva = null;
+  let editandoId = null;
+  let rascunhoEdicao = '';
+
+  try { abaAtiva = localStorage.getItem('abaAtiva') || null; } catch(_) {}
+
+  function esc(t){
+    return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function aviso(msg){
+    const a = $('aviso');
+    a.textContent = msg;
+    a.style.display = msg ? 'block' : 'none';
+  }
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('ativo');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('ativo'), 2500);
+  }
+  function fmtDataHora(iso){
+    return new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+  }
+  function salvarAbaAtiva(){
+    try { localStorage.setItem('abaAtiva', abaAtiva || ''); } catch(_) {}
+  }
+  function abaSelecionada(){
+    return abas.find(a => a.id === abaAtiva) || null;
+  }
+  function mensagensDaAba(){
+    return mensagens.filter(m => m.aba_id === abaAtiva);
+  }
+
+  /* ----- Renderização ----- */
+  function render(){
+    $('abas').innerHTML = abas.map(a =>
+      `<button class="aba ${a.id === abaAtiva ? 'on' : ''}" data-id="${a.id}">${esc(a.nome)}</button>`
+    ).join('') + `<button class="aba aba-nova" data-nova="1">+ nova aba</button>`;
+
+    const aba = abaSelecionada();
+    $('sem-abas').style.display = abas.length ? 'none' : 'block';
+    $('painel').style.display = aba ? 'block' : 'none';
+    if(!aba) return;
+
+    $('titulo-aba').textContent = aba.nome;
+    const lista = mensagensDaAba();
+    $('contagem').textContent = `${lista.length} ${lista.length === 1 ? 'mensagem' : 'mensagens'}`;
+    $('copiar').disabled = !lista.length;
+
+    $('lista').innerHTML = lista.length
+      ? lista.map(m => m.id === editandoId ? formEdicao(m) : cardMensagem(m)).join('')
+      : '<p class="vazio">Nenhuma mensagem nesta aba ainda.</p>';
+
+    const t = $('edit-texto');
+    if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  }
+
+  function cardMensagem(m){
+    const editada = m.updated_at && m.updated_at !== m.created_at ? ' · editada' : '';
+    return `
+      <div class="msg">
+        <p class="msg-texto">${esc(m.texto)}</p>
+        <div class="msg-rodape">
+          <span>${fmtDataHora(m.created_at)}${editada}</span>
+          <span class="msg-acoes">
+            <button class="btn pequeno editar" data-id="${m.id}">Editar</button>
+            <button class="btn pequeno excluir" data-id="${m.id}">Excluir</button>
+          </span>
+        </div>
+      </div>`;
+  }
+
+  function formEdicao(m){
+    return `
+      <div class="msg">
+        <textarea id="edit-texto">${esc(rascunhoEdicao)}</textarea>
+        <div class="acoes">
+          <button class="btn primario salvar-edicao" data-id="${m.id}">Salvar</button>
+          <button class="btn cancelar-edicao" type="button">Cancelar</button>
+        </div>
+      </div>`;
+  }
+
+  /* ----- Dados ----- */
+  async function carregar(){
+    const [a, m] = await Promise.all([
+      sb.from('abas').select('*').order('created_at', { ascending: true }),
+      sb.from('mensagens').select('*').order('created_at', { ascending: true })
+    ]);
+    if(a.error || m.error){
+      aviso('Erro ao carregar: ' + (a.error || m.error).message);
+      return;
+    }
+    aviso('');
+    abas = a.data || [];
+    mensagens = m.data || [];
+    if(!abas.find(x => x.id === abaAtiva)){
+      abaAtiva = abas[0] ? abas[0].id : null;
+      salvarAbaAtiva();
+    }
+    render();
+  }
+
+  function iniciarTempoReal(){
+    sb.channel('mensagens-app')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'abas' }, () => carregar())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mensagens' }, () => carregar())
+      .subscribe();
+  }
+
+  /* ----- Abas ----- */
+  $('abas').onclick = async e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.dataset.nova){ novaAba(); return; }
+    abaAtiva = b.dataset.id;
+    editandoId = null;
+    salvarAbaAtiva();
+    render();
+  };
+
+  async function novaAba(){
+    const nome = (prompt('Nome da aba (pessoa ou grupo):') || '').trim();
+    if(!nome) return;
+    const { data, error } = await sb.from('abas').insert({ nome }).select().single();
+    if(error){ aviso('Erro ao criar aba: ' + error.message); return; }
+    abaAtiva = data.id;
+    editandoId = null;
+    salvarAbaAtiva();
+    carregar();
+  }
+
+  $('renomear').onclick = async () => {
+    const aba = abaSelecionada();
+    if(!aba) return;
+    const nome = (prompt('Novo nome da aba:', aba.nome) || '').trim();
+    if(!nome || nome === aba.nome) return;
+    const { error } = await sb.from('abas').update({ nome }).eq('id', aba.id);
+    if(error) aviso('Erro ao renomear: ' + error.message);
+    else carregar();
+  };
+
+  $('excluir-aba').onclick = async () => {
+    const aba = abaSelecionada();
+    if(!aba) return;
+    const qtd = mensagensDaAba().length;
+    const aviso1 = qtd
+      ? `Excluir a aba "${aba.nome}" e as ${qtd} mensagens dela?`
+      : `Excluir a aba "${aba.nome}"?`;
+    if(!confirm(aviso1)) return;
+    const { error } = await sb.from('abas').delete().eq('id', aba.id);
+    if(error){ aviso('Erro ao excluir: ' + error.message); return; }
+    abaAtiva = null;
+    salvarAbaAtiva();
+    carregar();
+  };
+
+  /* ----- Mensagens ----- */
+  $('enviar').onclick = async () => {
+    const texto = $('novo-texto').value.trim();
+    if(!texto || !abaAtiva) return;
+    $('enviar').disabled = true;
+    const { error } = await sb.from('mensagens').insert({ aba_id: abaAtiva, texto });
+    $('enviar').disabled = false;
+    if(error){ aviso('Erro ao salvar: ' + error.message); return; }
+    $('novo-texto').value = '';
+    carregar();
+  };
+
+  $('lista').addEventListener('input', e => {
+    if(e.target.id === 'edit-texto') rascunhoEdicao = e.target.value;
+  });
+
+  $('lista').onclick = async e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    const id = b.dataset.id;
+
+    if(b.classList.contains('editar')){
+      const m = mensagens.find(x => x.id === id);
+      if(!m) return;
+      editandoId = id;
+      rascunhoEdicao = m.texto;
+      render();
+      return;
+    }
+    if(b.classList.contains('cancelar-edicao')){
+      editandoId = null;
+      render();
+      return;
+    }
+    if(b.classList.contains('salvar-edicao')){
+      const texto = rascunhoEdicao.trim();
+      if(!texto) return;
+      const { error } = await sb.from('mensagens')
+        .update({ texto, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if(error){ aviso('Erro ao salvar: ' + error.message); return; }
+      editandoId = null;
+      carregar();
+      return;
+    }
+    if(b.classList.contains('excluir')){
+      if(!confirm('Excluir esta mensagem?')) return;
+      const { error } = await sb.from('mensagens').delete().eq('id', id);
+      if(error) aviso('Erro ao excluir: ' + error.message);
+      else carregar();
+    }
+  };
+
+  /* ----- Copiar mensagens da aba ----- */
+  async function copiarTexto(texto, msg){
+    try{
+      await navigator.clipboard.writeText(texto);
+    }catch(_){
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast(msg);
+  }
+
+  $('copiar').onclick = () => {
+    const lista = mensagensDaAba();
+    if(!lista.length) return;
+    copiarTexto(lista.map(m => m.texto).join('\n\n'), 'Mensagens copiadas');
+  };
+
+  /* ----- Início ----- */
+  carregar();
+  iniciarTempoReal();
+</script>
+</body>
+</html>
