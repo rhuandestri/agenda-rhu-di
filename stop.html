@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --fundo:#f6f2ec;
+    --card:#fffdf9;
+    --texto:#4a4340;
+    --muted:#9d938c;
+    --linha:#e7dfd5;
+    --sage:#8a9a88;
+    --rosa:#c6a59c;
+  }
+  body{
+    margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--fundo);
+    color:var(--texto);padding:18px 14px 60px;min-height:100vh;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-weight:normal;text-align:center;margin:0 0 2px;font-size:1.9rem}
+  .sub{text-align:center;color:var(--muted);font-style:italic;margin:0 0 18px;font-size:.9rem}
+  .box{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:16px;margin-bottom:14px}
+  h2{font-weight:normal;font-size:1.05rem;margin:0 0 10px}
+  label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+  input{
+    font:inherit;font-size:1rem;color:var(--texto);background:#fff;
+    border:1px solid var(--linha);border-radius:10px;padding:10px;width:100%;
+  }
+  input:focus{outline:none;border-color:var(--sage)}
+  .btn{
+    font:inherit;font-size:1rem;border-radius:12px;padding:11px 16px;cursor:pointer;
+    border:1px solid var(--sage);background:none;color:var(--sage);width:100%;margin-top:6px;
+  }
+  .btn.primario{background:var(--sage);color:#fff}
+  .btn.stop{
+    background:var(--rosa);border-color:var(--rosa);color:#fff;font-size:1.3rem;
+    letter-spacing:2px;padding:16px;font-weight:bold;margin-top:12px;
+  }
+  .btn.pequeno{width:auto;padding:6px 12px;font-size:.85rem;margin:0}
+  .btn.on{background:var(--sage);color:#fff}
+  .erro{color:#9b4f43;min-height:1.2em;font-size:.9rem;margin:8px 0 0;text-align:center}
+  .codigo{font-size:1.9rem;letter-spacing:4px;text-align:center;margin:4px 0}
+  .letra{font-size:6rem;text-align:center;line-height:1;margin:6px 0 14px;color:var(--sage)}
+  ul{padding-left:18px;margin:0}
+  .ajuda{color:var(--muted);font-size:.9rem;text-align:center;font-style:italic;margin:6px 0}
+  .cat{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 4px}
+  .resp{border-top:1px dashed var(--linha);padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .resp small{color:var(--muted)}
+  .votos{display:flex;gap:6px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px 4px;border-bottom:1px solid var(--linha);text-align:left}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Stop</h1>
+  <p class="sub">cada um no próprio celular</p>
+
+  <div id="inicio" class="box">
+    <h2>Criar sala</h2>
+    <label>Seu nome<input id="nome-criar" maxlength="30" autocomplete="off"></label>
+    <button class="btn primario" id="btn-criar" type="button">Criar sala</button>
+
+    <h2 style="margin-top:20px">Entrar em uma sala</h2>
+    <label>Código da sala<input id="codigo" maxlength="5" autocomplete="off"></label>
+    <label>Seu nome<input id="nome-entrar" maxlength="30" autocomplete="off"></label>
+    <button class="btn" id="btn-entrar" type="button">Entrar</button>
+  </div>
+
+  <div id="sala" class="oculto">
+    <div class="box">
+      <div class="ajuda">código da sala</div>
+      <div id="codigo-sala" class="codigo"></div>
+      <div id="rodada-info" class="ajuda"></div>
+      <h2 style="margin-top:12px">Jogadores</h2>
+      <ul id="jogadores"></ul>
+      <button class="btn pequeno" id="btn-sair" type="button" style="margin-top:12px">Sair da sala</button>
+    </div>
+    <div id="corpo"></div>
+  </div>
+
+  <p id="erro" class="erro"></p>
+</div>
+
+<script>
+  /* ===== CONFIG ===== */
+  const CONFIG = {
+    url: 'https://cjejjnvrqjurbbuwcdef.supabase.co',
+    key: 'sb_publishable_1EHeicQ_H45Ng054afdF7g_FjhEUXvh'
+  };
+  /* ================== */
+
+  const sb = window.supabase.createClient(CONFIG.url, CONFIG.key);
+  const CATEGORIAS = ['Nome', 'Animal', 'CEP', 'Cor', 'Objeto', 'Fruta', 'Comida', 'Filme ou série'];
+  const LETRAS = 'ABCDEFGHIJLMNOPRSTUVZ';
+  const $ = id => document.getElementById(id);
+
+  let sala = null, jogadores = [], rodadas = [], respostas = [], votos = [], eu = null;
+  let rascunho = {}, rascunhoRodada = null, timerSalvar = null, chaveRender = '';
+
+  function esc(t){
+    return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function normalizar(t){
+    return String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+  function erro(msg){ $('erro').textContent = msg || ''; }
+  function nomeDe(id){ const j = jogadores.find(x => x.id === id); return j ? j.nome : '?'; }
+  function letraDa(num){ const r = rodadas.find(x => x.numero === num); return r ? r.letra : ''; }
+  function gerarCodigo(){
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let c = '';
+    for(let i = 0; i < 5; i++) c += chars[Math.floor(Math.random() * chars.length)];
+    return c;
+  }
+  function sortearLetra(){ return LETRAS[Math.floor(Math.random() * LETRAS.length)]; }
+
+  /* ----- Entrar, criar e sair ----- */
+  async function criarSala(){
+    const nome = $('nome-criar').value.trim();
+    if(!nome) return erro('Digite seu nome para criar a sala.');
+    const { data: s, error: e1 } = await sb.from('salas')
+      .insert({ codigo: gerarCodigo(), status: 'lobby', rodada: 0 }).select().single();
+    if(e1) return erro('Erro ao criar sala: ' + e1.message);
+    const { data: j, error: e2 } = await sb.from('jogadores')
+      .insert({ sala_id: s.id, nome, anfitriao: true }).select().single();
+    if(e2) return erro('Erro ao entrar: ' + e2.message);
+    entrarComo(s.id, j.id);
+  }
+
+  async function entrarSala(){
+    const codigo = $('codigo').value.trim().toUpperCase();
+    const nome = $('nome-entrar').value.trim();
+    if(!codigo || !nome) return erro('Preencha o código e seu nome.');
+    const { data: s } = await sb.from('salas').select('*').eq('codigo', codigo).maybeSingle();
+    if(!s) return erro('Sala não encontrada.');
+    const { data: j, error } = await sb.from('jogadores')
+      .insert({ sala_id: s.id, nome, anfitriao: false }).select().single();
+    if(error) return erro('Erro ao entrar: ' + error.message);
+    entrarComo(s.id, j.id);
+  }
+
+  function entrarComo(salaId, jogadorId){
+    localStorage.setItem('stop_sala', salaId);
+    localStorage.setItem('stop_eu', jogadorId);
+    rascunhoRodada = null;
+    chaveRender = '';
+    carregar();
+  }
+
+  function sair(){
+    localStorage.removeItem('stop_sala');
+    localStorage.removeItem('stop_eu');
+    sala = null; eu = null; rascunho = {}; rascunhoRodada = null; chaveRender = '';
+    $('sala').classList.add('oculto');
+    $('inicio').classList.remove('oculto');
+    erro('');
+  }
+
+  /* ----- Carregar estado ----- */
+  async function carregar(){
+    const sid = localStorage.getItem('stop_sala');
+    const jid = localStorage.getItem('stop_eu');
+    if(!sid || !jid){ sair(); return; }
+
+    const [s, j, rd, r, v] = await Promise.all([
+      sb.from('salas').select('*').eq('id', sid).maybeSingle(),
+      sb.from('jogadores').select('*').eq('sala_id', sid).order('created_at', { ascending: true }),
+      sb.from('rodadas').select('*').eq('sala_id', sid),
+      sb.from('respostas').select('*').eq('sala_id', sid),
+      sb.from('votos').select('*').eq('sala_id', sid)
+    ]);
+    const err = s.error || j.error || rd.error || r.error || v.error;
+    if(err) return erro('Erro ao carregar: ' + err.message);
+    if(!s.data) return sair();
+
+    const anterior = sala ? sala.status : null;
+    sala = s.data;
+    jogadores = j.data || [];
+    eu = jogadores.find(x => x.id === jid) || null;
+    if(!eu) return sair();
+    rodadas = rd.data || [];
+    respostas = r.data || [];
+    votos = v.data || [];
+
+    // quando a rodada termina, salva o que cada um já escreveu
+    if(anterior === 'jogando' && sala.status !== 'jogando') await salvarRascunho();
+
+    if(rascunhoRodada !== sala.rodada){
+      rascunho = {};
+      respostas.filter(x => x.rodada === sala.rodada && x.jogador_id === eu.id)
+        .forEach(x => { rascunho[x.categoria] = x.texto; });
+      rascunhoRodada = sala.rodada;
+    }
+
+    erro('');
+    $('inicio').classList.add('oculto');
+    $('sala').classList.remove('oculto');
+    renderizar();
+  }
+
+  /* ----- Respostas (autosave) ----- */
+  async function salvarRascunho(){
+    if(!sala || !eu || !['jogando', 'votacao'].includes(sala.status)) return;
+    clearTimeout(timerSalvar);
+    const linhas = CATEGORIAS.map(c => ({
+      sala_id: sala.id,
+      rodada: sala.rodada,
+      jogador_id: eu.id,
+      categoria: c,
+      texto: (rascunho[c] || '').trim()
+    }));
+    const { error } = await sb.from('respostas')
+      .upsert(linhas, { onConflict: 'sala_id,rodada,jogador_id,categoria' });
+    if(error) erro('Erro ao salvar respostas: ' + error.message);
+  }
+
+  function agendarSalvar(){
+    clearTimeout(timerSalvar);
+    timerSalvar = setTimeout(salvarRascunho, 500);
+  }
+
+  /* ----- Telas ----- */
+  function renderizar(){
+    $('codigo-sala').textContent = sala.codigo;
+    $('rodada-info').textContent = sala.rodada ? `Rodada ${sala.rodada}` : 'Aguardando início';
+    $('jogadores').innerHTML = jogadores.map(j =>
+      `<li>${esc(j.nome)}${j.anfitriao ? ' · anfitrião' : ''}${j.id === eu.id ? ' (você)' : ''}</li>`
+    ).join('');
+
+    // na digitação não redesenha, para não perder o foco do campo
+    const chave = sala.status + '-' + sala.rodada;
+    if(chave === chaveRender && sala.status === 'jogando') return;
+    chaveRender = chave;
+
+    const telas = { lobby: telaLobby, jogando: telaJogando, votacao: telaVotacao, resultado: telaResultado };
+    $('corpo').innerHTML = (telas[sala.status] || telaLobby)();
+  }
+
+  function telaLobby(){
+    return `<div class="box">
+      <p class="ajuda">Aguardando jogadores. Mande o código <b>${esc(sala.codigo)}</b> para o grupo.</p>
+      ${eu.anfitriao
+        ? '<button class="btn primario" id="comecar" type="button">Sortear letra e começar</button>'
+        : '<p class="ajuda">Esperando o anfitrião começar.</p>'}
+    </div>`;
+  }
+
+  function telaJogando(){
+    const letra = letraDa(sala.rodada);
+    const campos = CATEGORIAS.map(c =>
+      `<label>${esc(c)}<input data-cat="${esc(c)}" value="${esc(rascunho[c] || '')}" autocomplete="off"></label>`
+    ).join('');
+    return `<div class="box">
+      <div class="letra">${esc(letra)}</div>
+      ${campos}
+      <button class="btn stop" id="stop" type="button">STOP</button>
+      <p class="ajuda">Escreva palavras que começam com a letra ${esc(letra)}. Quem apertar STOP encerra a rodada para todos.</p>
+    </div>`;
+  }
+
+  function telaVotacao(){
+    const num = sala.rodada;
+    const quem = sala.stop_por ? `Stop apertado por ${esc(sala.stop_por)}.` : '';
+    const blocos = CATEGORIAS.map(cat => {
+      const lista = respostas.filter(r => r.rodada === num && r.categoria === cat && normalizar(r.texto));
+      const itens = lista.length ? lista.map(r => {
+        if(r.jogador_id === eu.id){
+          return `<div class="resp"><span>${esc(r.texto)} <small>· sua resposta</small></span></div>`;
+        }
+        const meu = votos.find(v => v.resposta_id === r.id && v.jogador_id === eu.id);
+        return `<div class="resp">
+          <span>${esc(r.texto)} <small>· ${esc(nomeDe(r.jogador_id))}</small></span>
+          <span class="votos">
+            <button class="btn pequeno ${meu && meu.aprova === true ? 'on' : ''}" data-resp="${r.id}" data-aprova="1" type="button">Aprovar</button>
+            <button class="btn pequeno ${meu && meu.aprova === false ? 'on' : ''}" data-resp="${r.id}" data-aprova="0" type="button">Recusar</button>
+          </span>
+        </div>`;
+      }).join('') : '<p class="ajuda">ninguém respondeu</p>';
+      return `<div class="cat">${esc(cat)}</div>${itens}`;
+    }).join('');
+
+    return `<div class="box">
+      <p class="ajuda">Votação da letra ${esc(letraDa(num))}. ${quem}</p>
+      <p class="ajuda">Uma resposta é aceita quando as recusas não superam as aprovações.</p>
+      ${blocos}
+    </div>
+    ${eu.anfitriao
+      ? '<button class="btn primario" id="ver-resultado" type="button">Ver resultado</button>'
+      : '<p class="ajuda">Aguardando o anfitrião ver o resultado.</p>'}`;
+  }
+
+  function telaResultado(){
+    const num = sala.rodada;
+    const { pts, motivo } = pontuarRodada(num);
+    const placarRodada = placar(num);
+    const total = {};
+    jogadores.forEach(j => { total[j.id] = 0; });
+    rodadas.forEach(rd => {
+      const p = placar(rd.numero);
+      Object.keys(p).forEach(k => { total[k] = (total[k] || 0) + p[k]; });
+    });
+
+    const linhas = jogadores.map(j =>
+      `<tr><td>${esc(j.nome)}</td><td>${placarRodada[j.id] || 0}</td><td>${total[j.id] || 0}</td></tr>`
+    ).join('');
+
+    const detalhes = CATEGORIAS.map(cat => {
+      const rs = respostas.filter(r => r.rodada === num && r.categoria === cat && normalizar(r.texto));
+      if(!rs.length) return '';
+      return `<div class="cat">${esc(cat)}</div>` + rs.map(r => {
+        const m = motivo[r.id] ? ` <small>(${esc(motivo[r.id])})</small>` : '';
+        return `<div class="resp"><span>${esc(r.texto)} <small>· ${esc(nomeDe(r.jogador_id))}</small></span>
+          <span>${pts[r.id] || 0} pts${m}</span></div>`;
+      }).join('');
+    }).join('');
+
+    return `<div class="box">
+      <h2>Rodada ${num} · letra ${esc(letraDa(num))}</h2>
+      <table>
+        <tr><th>Jogador</th><th>Rodada</th><th>Total</th></tr>
+        ${linhas}
+      </table>
+    </div>
+    <div class="box">
+      <h2>Respostas</h2>
+      ${detalhes || '<p class="ajuda">Sem respostas nesta rodada.</p>'}
+    </div>
+    ${eu.anfitriao
+      ? '<button class="btn primario" id="nova-rodada" type="button">Nova rodada</button>'
+      : '<p class="ajuda">Aguardando o anfitrião começar a próxima rodada.</p>'}`;
+  }
+
+  /* ----- Pontuação ----- */
+  function pontuarRodada(num){
+    const letra = normalizar(letraDa(num));
+    const rs = respostas.filter(r => r.rodada === num && normalizar(r.texto));
+    const pts = {}, motivo = {}, validas = [];
+
+    rs.forEach(r => {
+      const vs = votos.filter(v => v.resposta_id === r.id);
+      const a = vs.filter(v => v.aprova).length;
+      const d = vs.length - a;
+      if(normalizar(r.texto).charAt(0) !== letra){ motivo[r.id] = 'letra errada'; return; }
+      if(d > a){ motivo[r.id] = 'recusada'; return; }
+      validas.push(r);
+    });
+
+    CATEGORIAS.forEach(cat => {
+      const doCat = validas.filter(r => r.categoria === cat);
+      const cont = {};
+      doCat.forEach(r => { const k = normalizar(r.texto); cont[k] = (cont[k] || 0) + 1; });
+      doCat.forEach(r => {
+        const repetida = cont[normalizar(r.texto)] > 1;
+        pts[r.id] = repetida ? 5 : 10;
+        if(repetida) motivo[r.id] = 'repetida';
+      });
+    });
+    return { pts, motivo };
+  }
+
+  function placar(num){
+    const { pts } = pontuarRodada(num);
+    const p = {};
+    jogadores.forEach(j => { p[j.id] = 0; });
+    respostas.filter(r => r.rodada === num && pts[r.id])
+      .forEach(r => { p[r.jogador_id] = (p[r.jogador_id] || 0) + pts[r.id]; });
+    return p;
+  }
+
+  /* ----- Ações ----- */
+  async function novaRodada(){
+    const numero = (sala.rodada || 0) + 1;
+    const letra = sortearLetra();
+    const { error: e1 } = await sb.from('rodadas').insert({ sala_id: sala.id, numero, letra });
+    if(e1) return erro('Erro ao sortear: ' + e1.message);
+    const { error: e2 } = await sb.from('salas')
+      .update({ status: 'jogando', rodada: numero, stop_por: null }).eq('id', sala.id);
+    if(e2) return erro('Erro ao começar: ' + e2.message);
+    carregar();
+  }
+
+  async function apertarStop(){
+    await salvarRascunho();
+    const { error } = await sb.from('salas')
+      .update({ status: 'votacao', stop_por: eu.nome }).eq('id', sala.id).eq('status', 'jogando');
+    if(error) return erro('Erro ao apertar STOP: ' + error.message);
+    carregar();
+  }
+
+  async function votar(respostaId, aprova){
+    const { error } = await sb.from('votos').upsert(
+      { sala_id: sala.id, rodada: sala.rodada, resposta_id: respostaId, jogador_id: eu.id, aprova },
+      { onConflict: 'resposta_id,jogador_id' }
+    );
+    if(error) return erro('Erro ao votar: ' + error.message);
+    carregar();
+  }
+
+  async function verResultado(){
+    const { error } = await sb.from('salas')
+      .update({ status: 'resultado' }).eq('id', sala.id).eq('status', 'votacao');
+    if(error) return erro('Erro: ' + error.message);
+    carregar();
+  }
+
+  /* ----- Eventos ----- */
+  $('btn-criar').onclick = criarSala;
+  $('btn-entrar').onclick = entrarSala;
+  $('btn-sair').onclick = () => { if(confirm('Sair da sala?')) sair(); };
+
+  $('corpo').addEventListener('input', e => {
+    if(e.target.dataset.cat){
+      rascunho[e.target.dataset.cat] = e.target.value;
+      agendarSalvar();
+    }
+  });
+
+  $('corpo').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    if(b.id === 'comecar' || b.id === 'nova-rodada') return novaRodada();
+    if(b.id === 'stop') return apertarStop();
+    if(b.id === 'ver-resultado') return verResultado();
+    if(b.dataset.resp) return votar(b.dataset.resp, b.dataset.aprova === '1');
+  });
+
+  /* ----- Tempo real ----- */
+  function iniciarTempoReal(){
+    ['salas', 'jogadores', 'rodadas', 'respostas', 'votos'].forEach(tabela => {
+      sb.channel('stop-' + tabela)
+        .on('postgres_changes', { event: '*', schema: 'public', table: tabela }, () => carregar())
+        .subscribe();
+    });
+  }
+
+  /* ----- Início ----- */
+  carregar();
+  iniciarTempoReal();
+</script>
+</body>
+</html>
